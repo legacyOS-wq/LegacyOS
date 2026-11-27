@@ -4,6 +4,10 @@ plugins {
  id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
  namespace = "com.legacy.os"
  compileSdk = 35
  defaultConfig { applicationId = "com.legacy.os"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "1.0" }
@@ -17,4 +21,8 @@ dependencies {
  implementation("androidx.compose.material3:material3")
  implementation("androidx.compose.material:material-icons-extended")
  debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+kotlin {
+    jvmToolchain(17)
 }
