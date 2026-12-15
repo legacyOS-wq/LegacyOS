@@ -1,0 +1,197 @@
+package com.legacy.os
+
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.net.IDN
+import java.net.URI
+
+private val SecurityBackground = Color(0xFF050B16)
+private val SecuritySurface = Color(0xFF0D1B2C)
+private val SecurityBlue = Color(0xFF35BFFF)
+private val SecurityMuted = Color(0xFF91AFC8)
+
+private data class LinkAssessment(
+    val title: String,
+    val explanation: String,
+    val indicators: List<String>
+)
+
+@Composable
+fun LegacySecurityCentre(onBack: () -> Unit) {
+    var submittedLink by remember { mutableStateOf("") }
+    var assessment by remember { mutableStateOf<LinkAssessment?>(null) }
+    var feedback by remember { mutableStateOf<String?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SecurityBackground)
+            .padding(horizontal = 22.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = SecurityBlue)
+                Text(" BACK", color = SecurityBlue)
+            }
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Default.Security, contentDescription = null, tint = SecurityBlue)
+        }
+        Text(
+            "SECURITY CENTRE",
+            color = Color.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp
+        )
+        Text(
+            "Check a link before opening it.",
+            color = SecurityMuted,
+            fontSize = 14.sp
+        )
+        OutlinedTextField(
+            value = submittedLink,
+            onValueChange = {
+                submittedLink = it
+                assessment = null
+                feedback = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Website link", color = SecurityMuted) },
+            placeholder = { Text("Paste a link here", color = SecurityMuted) },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp)
+        )
+        Button(
+            onClick = {
+                assessment = assessSubmittedLink(submittedLink)
+                feedback = null
+            },
+            enabled = submittedLink.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = SecurityBlue)
+        ) {
+            Text("CHECK LINK", color = SecurityBackground, fontWeight = FontWeight.Bold)
+        }
+
+        assessment?.let { result ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = SecuritySurface)
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        result.title,
+                        color = if (result.indicators.isEmpty()) SecurityBlue else Color(0xFFFFC266),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(result.explanation, color = Color.White, fontSize = 13.sp)
+                    result.indicators.forEach { indicator ->
+                        Text("• $indicator", color = SecurityMuted, fontSize = 12.sp)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text("Was this assessment useful?", color = Color.White, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("Scam", "Safe", "Not sure").forEach { choice ->
+                            TextButton(onClick = { feedback = choice }) {
+                                Text(choice, color = if (feedback == choice) SecurityBlue else SecurityMuted)
+                            }
+                        }
+                    }
+                    feedback?.let {
+                        Text("Feedback selected: $it", color = SecurityBlue, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            "This first check runs on your device and looks for a small set of suspicious URL patterns. It does not contact a threat database. No warning does not mean a link is safe.",
+            color = SecurityMuted,
+            fontSize = 11.sp
+        )
+    }
+}
+
+private fun assessSubmittedLink(input: String): LinkAssessment {
+    val candidate = input.trim()
+    val normalized = if (candidate.contains("://")) candidate else "https://$candidate"
+    val uri = runCatching { URI(normalized) }.getOrNull()
+    val host = uri?.host?.trimEnd('.')?.lowercase()
+
+    if (uri == null || host.isNullOrBlank() || host.any { it.isWhitespace() }) {
+        return LinkAssessment(
+            "LINK COULD NOT BE CHECKED",
+            "Enter a complete website address, such as example.com. No safety conclusion was made.",
+            emptyList()
+        )
+    }
+
+    val indicators = mutableListOf<String>()
+    if (uri.rawUserInfo != null) {
+        indicators += "The address contains text before the host that can disguise the real destination."
+    }
+    if (host.matches(Regex("""(?:\\d{1,3}\\.){3}\\d{1,3}"""))) {
+        indicators += "The destination uses a numeric IP address instead of a normal domain name."
+    }
+    if (host.split('.').any { it.startsWith("xn--") }) {
+        indicators += "The domain contains an internationalised label that may visually imitate another domain."
+    }
+    val shorteners = setOf("bit.ly", "tinyurl.com", "t.co", "is.gd", "ow.ly", "cutt.ly")
+    if (host in shorteners) {
+        indicators += "This is a link-shortening service, so the final destination is hidden until opened."
+    }
+    if (uri.scheme.equals("http", ignoreCase = true)) {
+        indicators += "The link uses HTTP rather than HTTPS, so the connection is not protected by TLS."
+    }
+
+    return if (indicators.isEmpty()) {
+        LinkAssessment(
+            "NO OBVIOUS URL WARNING SIGNS",
+            "The basic checks did not find the patterns this version knows how to recognise. This does not verify the website or prove it is safe.",
+            emptyList()
+        )
+    } else {
+        LinkAssessment(
+            "POTENTIALLY SUSPICIOUS LINK",
+            "One or more URL characteristics need attention. These indicators are not proof of a scam.",
+            indicators
+        )
+    }
+}
