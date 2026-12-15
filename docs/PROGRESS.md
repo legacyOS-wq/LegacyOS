@@ -55,6 +55,12 @@ The official LineageOS device catalogue lists the Exynos Galaxy S20 family as x1
 No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware installation has been performed or authorised. Do not use x1s images or instructions on x1q hardware. No APK, screenshot, or CI result should be described as a completed operating system.
 
 
+## Launcher search refinement
+
+- Added a one-tap clear action to the app search field; it appears only when a query is present.
+- The app list heading now distinguishes the full application list from filtered search results, and the count displays the actual number without artificial zero padding.
+- This is a launcher interaction improvement; physical-device visual verification remains pending.
+
 ## Hybrid integration milestone
 
 - Added a Home app settings handoff so the user can select LEGACY OS using Android's supported default-launcher flow.
