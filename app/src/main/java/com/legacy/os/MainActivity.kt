@@ -80,6 +80,11 @@ fun LegacyHome(resumeVersion: Int) {
     }
     val context = LocalContext.current
     val pm = context.packageManager
+    val isDefaultHome = remember(resumeVersion) {
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        pm.resolveActivity(homeIntent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName == context.packageName
+    }
     val apps = remember(resumeVersion) {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         pm.queryIntentActivities(intent, 0)
@@ -155,6 +160,33 @@ fun LegacyHome(resumeVersion: Int) {
             }
         }
         Spacer(Modifier.height(22.dp))
+        if (!isDefaultHome) {
+            Surface(
+                color = SurfaceDark,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                    runCatching {
+                        context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                    }.onFailure {
+                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                    }
+                }
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Home, contentDescription = null, tint = NeonBlue)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("MAKE LEGACY YOUR HOME", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Choose LEGACY OS in Android's home app settings.", color = Muted, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, contentDescription = "Open home app settings", tint = Muted)
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+        }
         Text(greeting, color = Muted, fontSize = 12.sp, letterSpacing = 3.sp)
         Spacer(Modifier.height(8.dp))
         Text(time, color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
