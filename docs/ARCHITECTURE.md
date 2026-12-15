@@ -48,14 +48,15 @@ References:
 
 ## Delivery stages
 
-1. **Baseline and feasibility:** inventory the repository, verify repeatable APK builds, identify the exact phone model/variant and bootloader constraints, and document recovery options.
-2. **Launcher foundation:** improve app discovery, navigation, responsive layouts, accessibility, and lifecycle behaviour.
-3. **System experience:** build LEGACY ISLAND and Control Centre features that Android exposes through supported APIs.
-4. **First-party apps:** add coherent system apps only when their scope and permissions are clear.
-5. **Security and updates:** define permission handling, update verification, diagnostics, and recovery procedures.
-6. **Platform prototype:** only after device feasibility is established, create a separate device-specific platform branch and bootable-image plan.
-7. **Administration:** maintain release, signing, support, and operational controls outside the end-user launcher.
-8. **Validation and release:** test on emulators and physical devices, document known limitations, and publish controlled releases.
+1. **LEGACY OS Core:** establish app lifecycle, system identity, compatibility and build foundations.
+2. **LEGACY Home:** deliver app discovery, search, navigation and responsive home-screen behaviour.
+3. **LEGACY ISLAND:** provide the live activity surface using supported Android capabilities.
+4. **LEGACY Control Centre:** build neon-blue quick settings surfaces and device-setting shortcuts without bypassing Android permission boundaries.
+5. **LEGACY Apps:** add first-party utilities with clear scope and working behaviour.
+6. **LEGACY Security:** introduce transparent permission controls, user-initiated scam checks, evidence-based warnings and feedback. Private content must not be inspected without explicit user action and consent.
+7. **LEGACY Updates:** establish update verification, diagnostics, recovery planning and controlled releases.
+
+The separate platform-feasibility track remains research-only for the SM-G981V until device compatibility and a tested recovery route are established.
 
 ## Definition of done
 
@@ -67,7 +68,7 @@ LEGACY OS must have a deliberate, product-specific visual identity. The interfac
 
 - Design around real user tasks and device behaviour; every visible element must have a clear purpose.
 - Keep a consistent type scale, spacing system, icon style, corner treatment, and motion language across the launcher and future system surfaces.
-- Use the LEGACY identity with restraint. Purple is an accent, not a reason to add glow, neon, or decoration everywhere.
+- Use the LEGACY identity with restraint. Neon blue (#35BFFF) is the signature accent against midnight-blue surfaces. Use cyber-inspired technical details sparingly and only when they improve hierarchy or communicate real system activity.
 - Prefer strong hierarchy, considered negative space, precise alignment, and clear labels over crowded panels and repetitive cards.
 - Do not add stock imagery, fake statistics, placeholder activity, invented system states, or controls that do not work.
 - Use native Android capabilities where appropriate, while making the LEGACY interface feel like one coherent product.
