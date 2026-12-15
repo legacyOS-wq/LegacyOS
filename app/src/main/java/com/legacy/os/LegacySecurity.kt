@@ -182,6 +182,16 @@ internal fun assessSubmittedLink(input: String): LinkAssessment {
         )
     }
 
+    if (!uri.scheme.equals("http", ignoreCase = true) &&
+        !uri.scheme.equals("https", ignoreCase = true)
+    ) {
+        return LinkAssessment(
+            "LINK COULD NOT BE CHECKED",
+            "This checker only examines HTTP and HTTPS website addresses. No safety conclusion was made.",
+            emptyList()
+        )
+    }
+
     val indicators = mutableListOf<String>()
     if (uri.rawUserInfo != null) {
         indicators += "The address contains text before the host that can disguise the real destination."
