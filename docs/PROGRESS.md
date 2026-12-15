@@ -1,0 +1,50 @@
+# LEGACY OS — Engineering Progress
+
+Last updated: 15 December 2026
+
+This document records verified repository work. It deliberately does not assign a percentage to unfinished firmware work.
+
+## Current verified state
+
+| Area | State | Evidence |
+|---|---|---|
+| Android launcher prototype | Implemented in part | Existing Kotlin/Compose app builds in CI |
+| Home clock and app discovery | Implemented in part | Existing app code and successful CI runs |
+| LEGACY ISLAND | Implemented in part | Existing Compose component and successful CI runs |
+| Control Centre | Implemented in part | Reads selected device states; protected settings remain Android-owned |
+| Security Centre | Early prototype | User-submitted URL heuristics and local feedback; no external threat intelligence |
+| Device audit utility | Implemented and CI-tested | `tools/device-audit/`; Build #45 passed |
+| Firmware source checkout | Not started | No AOSP/Lineage source manifest checkout in this repository |
+| Device kernel/device tree/vendor integration | Not started | No device firmware source trees integrated |
+| Bootable LEGACY OS image | Not built | No boot, vendor, system or product images produced |
+| Physical-device firmware boot test | Not performed | No firmware installation attempted |
+| Release/recovery/update validation | Not started | No signed firmware release or tested rollback path |
+
+## Current CI evidence
+
+- Build #37: passed — Control Centre touch targets and responsive sizing.
+- Build #38: passed — app drawer touch accessibility and Home search reset.
+- Build #39–#44: passed — firmware documentation and device audit additions.
+- Build #45: passed — runs Python device-audit tests before the Android APK build.
+
+CI runs for the Kotlin application do not verify firmware compatibility or bootability.
+
+## Firmware feasibility decision
+
+The current first-device target is Samsung Galaxy S20 SM-G981V (Snapdragon 865, x1q). The available compatibility research does not establish a supported unlock-and-install path for this exact model. Treat the SM-G981V as **blocked for firmware installation pending direct, model-specific proof**.
+
+The official LineageOS device catalogue lists the Exynos Galaxy S20 family as x1s, not the Snapdragon SM-G981V target. A third-party x1q build listing names selected variants but does not list SM-G981V. Neither source is evidence that a different variant's image can be used on this phone.
+
+## Next milestones
+
+1. Obtain a read-only ADB audit from the exact handset and review the output locally.
+2. Confirm the exact carrier/CSC and bootloader state without changing the phone.
+3. Decide whether to retain SM-G981V as a non-flashable experience target or select a separate, officially supported and unlockable development device.
+4. Select a maintained AOSP-derived base only after the device path is known.
+5. Establish a dedicated Linux build host with sufficient storage and memory.
+6. Reproduce an unmodified baseline build before adding LEGACY platform components.
+7. Begin hardware bring-up only on a device with a verified bootloader and recovery route.
+
+## Safety boundary
+
+No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware installation has been performed or authorised. Do not use x1s images or instructions on x1q hardware. No APK, screenshot, or CI result should be described as a completed operating system.
