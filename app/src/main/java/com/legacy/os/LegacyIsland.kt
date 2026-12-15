@@ -49,6 +49,25 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
         val powerManager = context.getSystemService(PowerManager::class.java)
         percentage to (powerManager?.isPowerSaveMode == true)
     }
+    val connectionStatus = remember(refreshKey) {
+        val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
+        val audio = context.getSystemService(android.media.AudioManager::class.java)
+        val airplane = android.provider.Settings.Global.getInt(
+            context.contentResolver,
+            android.provider.Settings.Global.AIRPLANE_MODE_ON,
+            0
+        ) == 1
+        val wifiLabel = runCatching {
+            if (wifi?.isWifiEnabled == true) "Wi-Fi on" else "Wi-Fi off"
+        }.getOrDefault("Wi-Fi unavailable")
+        val soundLabel = when (audio?.ringerMode) {
+            android.media.AudioManager.RINGER_MODE_SILENT -> "Silent"
+            android.media.AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"
+            android.media.AudioManager.RINGER_MODE_NORMAL -> "Sound on"
+            else -> "Sound unavailable"
+        }
+        "$wifiLabel  ·  ${if (airplane) "Airplane mode on" else "Airplane mode off"}  ·  $soundLabel"
+    }
     var expanded by remember { mutableStateOf(false) }
 
     Column(
@@ -105,6 +124,12 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                         },
                         color = Color.White,
                         fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Text(
+                        connectionStatus,
+                        color = IslandMuted,
+                        fontSize = 11.sp
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
