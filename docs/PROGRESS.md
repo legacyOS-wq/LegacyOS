@@ -8,7 +8,7 @@ This document records verified repository work. It deliberately does not assign 
 
 | Area | State | Evidence |
 |---|---|---|
-| Android launcher prototype | Implemented in part | Existing Kotlin/Compose app builds in CI |
+| Android launcher prototype | Implemented in part | Existing Kotlin/Compose app builds in CI; default Home app handoff added |
 | Home clock and app discovery | Implemented in part | Existing app code and successful CI runs |
 | LEGACY ISLAND | Implemented in part | Existing Compose component and successful CI runs |
 | Control Centre | Implemented in part | Reads selected device states; protected settings remain Android-owned |
@@ -53,3 +53,11 @@ The official LineageOS device catalogue lists the Exynos Galaxy S20 family as x1
 ## Safety boundary
 
 No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware installation has been performed or authorised. Do not use x1s images or instructions on x1q hardware. No APK, screenshot, or CI result should be described as a completed operating system.
+
+
+## Hybrid integration milestone
+
+- Added a Home app settings handoff so the user can select LEGACY OS using Android's supported default-launcher flow.
+- The launcher checks the currently resolved Home activity and only shows the setup prompt when LEGACY OS is not the selected Home app.
+- This does not replace Samsung System UI, the Android framework, kernel, or firmware.
+- Physical-device behaviour remains unverified until tested on the SM-G981V.
