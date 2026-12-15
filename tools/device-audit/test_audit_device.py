@@ -24,9 +24,9 @@ class DeviceAuditTests(unittest.TestCase):
 
     def test_audit_refuses_one_online_device_when_another_is_unauthorised(self):
         output = (
-            "List of devices attached\\n"
-            "serial-one device\\n"
-            "serial-two unauthorized usb:1-2\\n"
+            "List of devices attached\n"
+            "serial-one device\n"
+            "serial-two unauthorized usb:1-2\n"
         )
         with patch("audit_device.run_adb", return_value=output):
             with self.assertRaisesRegex(AuditError, "not authorised"):
@@ -34,9 +34,9 @@ class DeviceAuditTests(unittest.TestCase):
 
     def test_audit_refuses_an_offline_device_alongside_the_target(self):
         output = (
-            "List of devices attached\\n"
-            "serial-one device\\n"
-            "serial-two offline usb:1-3\\n"
+            "List of devices attached\n"
+            "serial-one device\n"
+            "serial-two offline usb:1-3\n"
         )
         with patch("audit_device.run_adb", return_value=output):
             with self.assertRaisesRegex(AuditError, "exactly one listed"):
