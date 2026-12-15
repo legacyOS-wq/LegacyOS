@@ -1,0 +1,39 @@
+package com.legacy.os
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LegacySecurityTest {
+    @Test
+    fun flagsHttpLinks() {
+        val result = assessSubmittedLink("http://example.com")
+        assertEquals("POTENTIALLY SUSPICIOUS LINK", result.title)
+        assertTrue(result.indicators.any { it.contains("HTTP") })
+    }
+
+    @Test
+    fun flagsKnownShorteners() {
+        val result = assessSubmittedLink("https://bit.ly/example")
+        assertTrue(result.indicators.any { it.contains("link-shortening") })
+    }
+
+    @Test
+    fun flagsUserInfoThatCanDisguiseDestination() {
+        val result = assessSubmittedLink("https://trusted.example@attacker.example/login")
+        assertTrue(result.indicators.any { it.contains("text before the host") })
+    }
+
+    @Test
+    fun rejectsMalformedOrMissingHost() {
+        val result = assessSubmittedLink("https:///")
+        assertEquals("LINK COULD NOT BE CHECKED", result.title)
+    }
+
+    @Test
+    fun doesNotCallAnUnrecognisedHttpsLinkSafe() {
+        val result = assessSubmittedLink("https://example.com")
+        assertEquals("NO OBVIOUS URL WARNING SIGNS", result.title)
+        assertTrue(result.explanation.contains("does not verify"))
+    }
+}
