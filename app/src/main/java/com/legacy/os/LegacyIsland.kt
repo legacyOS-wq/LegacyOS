@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -155,18 +158,26 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
 }
 
 @Composable
-private fun IslandAction(label: String, onClick: () -> Unit) {
+private fun RowScope.IslandAction(label: String, onClick: () -> Unit) {
     Surface(
         color = Color(0xFF142A40),
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.width(66.dp).clickable(onClick = onClick)
+        modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
     ) {
-        Text(
-            label,
-            color = Color.White,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 13.dp)
-        )
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                label,
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+        }
     }
 }
