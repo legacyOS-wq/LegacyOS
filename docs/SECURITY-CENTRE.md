@@ -44,3 +44,7 @@ Every alert must identify:
 ## Release requirements
 
 A detection feature is not complete until its data sources, false-positive handling, privacy behaviour, offline behaviour, tests, and limitations are documented. A successful APK build alone does not validate detection quality.
+
+## Supported URL input
+
+The local heuristic checker accepts HTTP and HTTPS website addresses only. Other URI schemes are reported as not checkable, rather than being assessed as ordinary websites. This is input validation, not threat detection; the checker still does not query a reputation or threat-intelligence service.
