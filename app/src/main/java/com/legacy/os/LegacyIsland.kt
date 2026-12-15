@@ -1,0 +1,115 @@
+package com.legacy.os
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val IslandSurface = Color(0xFF191923)
+private val IslandMuted = Color(0xFFAAA6B8)
+private val IslandAccent = Color(0xFFA78BFA)
+
+@Composable
+fun LegacyIsland(onOpenSettings: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            color = Color(0xFF030305),
+            shape = RoundedCornerShape(30.dp),
+            modifier = Modifier.clickable { expanded = !expanded }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 17.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Surface(
+                    color = IslandAccent,
+                    shape = RoundedCornerShape(50.dp),
+                    modifier = Modifier.height(7.dp).fillMaxWidth(0.035f)
+                ) {}
+                Text(
+                    "LEGACY ISLAND",
+                    color = Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.4.sp
+                )
+                Text(if (expanded) "−" else "+", color = IslandMuted, fontSize = 14.sp)
+            }
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Surface(
+                color = IslandSurface,
+                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "QUICK SETTINGS",
+                        color = IslandMuted,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.5.sp
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        IslandAction("Wi-Fi") { onOpenSettings("wifi") }
+                        IslandAction("Sound") { onOpenSettings("sound") }
+                        IslandAction("Battery") { onOpenSettings("battery") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IslandAction(label: String, onClick: () -> Unit) {
+    Surface(
+        color = Color(0xFF282735),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .weight(1f)
+            .clickable(onClick = onClick)
+    ) {
+        Text(
+            label,
+            color = Color.White,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 13.dp)
+        )
+    }
+}
