@@ -217,6 +217,17 @@ fun LegacyHome(resumeVersion: Int) {
             placeholder = { Text("Search your apps...", color = Muted) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
             shape = RoundedCornerShape(18.dp),
+            trailingIcon = {
+                if (search.isNotEmpty()) {
+                    IconButton(onClick = { search = "" }) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = "Clear app search",
+                            tint = Muted
+                        )
+                    }
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = NeonBlue,
                 unfocusedBorderColor = SurfaceDark,
@@ -279,7 +290,7 @@ fun LegacyHome(resumeVersion: Int) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "YOUR APPLICATIONS",
+                if (search.isBlank()) "YOUR APPLICATIONS" else "SEARCH RESULTS",
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp,
@@ -287,7 +298,7 @@ fun LegacyHome(resumeVersion: Int) {
             )
             Spacer(Modifier.weight(1f))
             Text(
-                filtered.size.toString().padStart(2, '0'),
+                filtered.size.toString(),
                 color = NeonBlue,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
