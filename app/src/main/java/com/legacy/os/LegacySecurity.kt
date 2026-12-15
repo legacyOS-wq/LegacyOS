@@ -40,7 +40,7 @@ private val SecuritySurface = Color(0xFF0D1B2C)
 private val SecurityBlue = Color(0xFF35BFFF)
 private val SecurityMuted = Color(0xFF91AFC8)
 
-private data class LinkAssessment(
+internal data class LinkAssessment(
     val title: String,
     val explanation: String,
     val indicators: List<String>
@@ -168,7 +168,7 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
     }
 }
 
-private fun assessSubmittedLink(input: String): LinkAssessment {
+internal fun assessSubmittedLink(input: String): LinkAssessment {
     val candidate = input.trim()
     val normalized = if (candidate.contains("://")) candidate else "https://$candidate"
     val uri = runCatching { URI(normalized) }.getOrNull()
