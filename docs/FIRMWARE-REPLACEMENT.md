@@ -17,10 +17,15 @@ Build LEGACY OS as a complete, independently branded operating-system distributi
 
 The available community compatibility listing for the Snapdragon S20 family names SM-G981N, SM-G9810, SM-G981U1 and selected regional variants under x1q. It separately says US carrier U and Canadian W models require an unlocked bootloader. It does **not** list SM-G981V in the supported x1q variants. This must not be interpreted as SM-G981V support.
 
-A separate model-specific compatibility reference classifies SM-G981V as bootloader-locked and reports no supported custom recovery or kernel route. This is third-party information, not confirmation from Samsung, so the device still needs a non-destructive check of its actual unlock state. Taken together, these sources provide no verified firmware installation path for the user's exact handset.
+A model-specific compatibility reference classifies SM-G981V as bootloader-locked and reports no supported custom recovery or kernel route. However, further research found an important historical exception: a 2021 guide to the paid SamPWND remote service explicitly lists **SM-G981V** among supported Snapdragon Galaxy S20 models. The guide describes a device-specific unlock token and a process requiring a Windows computer and remote assistance. This means it would be inaccurate to say that no unlock route has ever existed for SM-G981V.
+
+That historical listing does **not** prove that SamPWND is still operating, that it supports the handset's current bootloader revision/security state, or that a token can currently be obtained. The official service website could not be independently verified during this research. It is also a third-party paid process, not an official Samsung unlock method. Do not pay, share device identifiers, install remote-access software, or attempt an unlock based on the old guide.
+
+The current MinsOS x1q page still does not list SM-G981V among its S20 build targets. It lists selected models and says US carrier U and Canadian W variants require an unlocked bootloader; it does not explicitly extend that statement to the V variant. Therefore, the precise decision is: **hardware family match confirmed; current bootloader unlockability unverified; MinsOS/other firmware compatibility for SM-G981V not confirmed; no safe flash path established.**
 
 Sources:
-- [Community x1q compatibility listing](https://sourceforge.net/projects/minsos/files/x1q/)
+- [Community x1q compatibility listing and exact supported model table](https://sourceforge.net/projects/minsos/files/x1q/)
+- [2021 SamPWND guide — explicitly lists SM-G981V, but is historical](https://www.thecustomdroid.com/sampwnd-unlock-bootloader-samsung-snapdragon/)
 - [SM-G981V bootloader compatibility reference](https://is-it-rootable.roufsweb.com/model/sm-g981v/)
 - [SM-G981V stock firmware identifiers and hardware details](https://samfrew.com/download/Galaxy__S20__5G__/nhgz/CCT/G981VSQSCHYC1/G981VOYNCHYC1)
 
