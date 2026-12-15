@@ -1,5 +1,9 @@
 package com.legacy.os
 
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.PowerManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
@@ -9,8 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,7 +36,19 @@ private val IslandMuted = Color(0xFFAAA6B8)
 private val IslandAccent = Color(0xFFA78BFA)
 
 @Composable
-fun LegacyIsland(onOpenSettings: (String) -> Unit) {
+fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
+    val context = LocalContext.current
+    val battery = remember(refreshKey) {
+        val status = context.registerReceiver(
+            null,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        )
+        val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val percentage = if (level >= 0 && scale > 0) level * 100 / scale else null
+        val powerManager = context.getSystemService(PowerManager::class.java)
+        percentage to (powerManager?.isPowerSaveMode == true)
+    }
     var expanded by remember { mutableStateOf(false) }
 
     Column(
@@ -74,19 +91,37 @@ fun LegacyIsland(onOpenSettings: (String) -> Unit) {
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
+                        "DEVICE",
+                        color = IslandMuted,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.5.sp
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Text(
+                        buildString {
+                            append(battery.first?.let { "Battery $it%" } ?: "Battery status unavailable")
+                            append("  ·  ")
+                            append(if (battery.second) "Power saving on" else "Power saving off")
+                        },
+                        color = Color.White,
+                        fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Text(
                         "QUICK SETTINGS",
                         color = IslandMuted,
                         fontSize = 10.sp,
                         letterSpacing = 1.5.sp
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        IslandAction("Wi-Fi") { onOpenSettings("wifi") }
-                        IslandAction("Sound") { onOpenSettings("sound") }
-                        IslandAction("Battery") { onOpenSettings("battery") }
+                        IslandAction("Wi-Fi", Modifier.weight(1f)) { onOpenSettings("wifi") }
+                        IslandAction("Sound", Modifier.weight(1f)) { onOpenSettings("sound") }
+                        IslandAction("Display", Modifier.weight(1f)) { onOpenSettings("display") }
+                        IslandAction("Battery", Modifier.weight(1f)) { onOpenSettings("battery") }
                     }
                 }
             }
@@ -95,20 +130,18 @@ fun LegacyIsland(onOpenSettings: (String) -> Unit) {
 }
 
 @Composable
-private fun IslandAction(label: String, onClick: () -> Unit) {
+private fun IslandAction(label: String, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         color = Color(0xFF282735),
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier
-            .width(82.dp)
-            .clickable(onClick = onClick)
+        modifier = modifier.clickable(onClick = onClick)
     ) {
         Text(
             label,
             color = Color.White,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 13.dp)
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 13.dp)
         )
     }
 }
