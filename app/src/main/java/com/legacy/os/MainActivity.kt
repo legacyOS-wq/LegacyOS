@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -51,7 +52,22 @@ fun LegacyHome() {
   val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
   pm.queryIntentActivities(intent, 0).filter { it.activityInfo.packageName != context.packageName }.distinctBy { it.activityInfo.packageName }.sortedBy { it.loadLabel(pm).toString().lowercase() }
  }
- val date = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()) }
+ var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+ LaunchedEffect(Unit) {
+  while (true) {
+   now = System.currentTimeMillis()
+   delay(1_000L)
+  }
+ }
+ val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)) }
+ val date = remember(now) { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now)) }
+ val hour = remember(now) { java.util.Calendar.getInstance().apply { timeInMillis = now }.get(java.util.Calendar.HOUR_OF_DAY) }
+ val greeting = when (hour) {
+  in 5..11 -> "GOOD MORNING."
+  in 12..16 -> "GOOD AFTERNOON."
+  in 17..21 -> "GOOD EVENING."
+  else -> "GOOD NIGHT."
+ }
  var search by remember { mutableStateOf("") }
  Column(Modifier.fillMaxSize().background(Background).statusBarsPadding().navigationBarsPadding().padding(horizontal=22.dp)) {
   Spacer(Modifier.height(24.dp))
@@ -62,9 +78,9 @@ fun LegacyHome() {
    Icon(Icons.Default.Settings, "Settings", tint=Muted, modifier=Modifier.clickable { context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) })
   }
   Spacer(Modifier.height(35.dp))
-  Text("GOOD DAY.", color=Muted, fontSize=12.sp, letterSpacing=3.sp)
+  Text(greeting, color=Muted, fontSize=12.sp, letterSpacing=3.sp)
   Spacer(Modifier.height(8.dp))
-  Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()), color=Color.White, fontSize= sixty(), fontWeight=FontWeight.Light)
+  Text(time, color=Color.White, fontSize=sixty(), fontWeight=FontWeight.Light)
   Text(date, color=Muted, fontSize=14.sp)
   Spacer(Modifier.height(25.dp))
   Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark), shape=RoundedCornerShape(25.dp), modifier=Modifier.fillMaxWidth()) {
