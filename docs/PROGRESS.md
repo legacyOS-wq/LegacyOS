@@ -55,6 +55,12 @@ The official LineageOS device catalogue lists the Exynos Galaxy S20 family as x1
 No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware installation has been performed or authorised. Do not use x1s images or instructions on x1q hardware. No APK, screenshot, or CI result should be described as a completed operating system.
 
 
+## Security Centre small-screen behaviour
+
+- The Security Centre content now scrolls vertically instead of relying on a fixed-height layout, so longer assessments and saved-feedback controls remain reachable on shorter screens.
+- The link field's Done keyboard action dismisses the keyboard, and the screen applies keyboard insets while editing.
+- This is a layout and input interaction improvement; physical-device keyboard and scrolling behaviour still need verification.
+
 ## Home date localisation
 
 - The Home date now uses Android's locale-aware date pattern, so weekday/month order and formatting follow the device language and region.
