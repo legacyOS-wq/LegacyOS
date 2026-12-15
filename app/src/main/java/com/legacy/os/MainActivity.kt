@@ -33,6 +33,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -143,7 +146,7 @@ fun LegacyHome(resumeVersion: Int) {
                 Icons.Default.Settings,
                 contentDescription = "Open device settings",
                 tint = Muted,
-                modifier = Modifier.clickable {
+                modifier = Modifier.clickable(role = Role.Button) {
                     context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
                 }
             )
@@ -218,6 +221,8 @@ fun LegacyHome(resumeVersion: Int) {
             onValueChange = { search = it },
             modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
             placeholder = { Text("Search your apps...", color = Muted) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
             shape = RoundedCornerShape(18.dp),
@@ -302,7 +307,7 @@ fun LegacyHome(resumeVersion: Int) {
             )
             Spacer(Modifier.weight(1f))
             Text(
-                filtered.size.toString(),
+                if (filtered.size == 1) "1 APP" else "${filtered.size} APPS",
                 color = NeonBlue,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
@@ -343,7 +348,7 @@ fun LegacyHome(resumeVersion: Int) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .clickable {
+                        .clickable(role = Role.Button) {
                             when (index) {
                                 0 -> search = ""
                                 1 -> {
