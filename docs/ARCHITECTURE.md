@@ -15,6 +15,18 @@ Development therefore proceeds in two tracks:
 
 No firmware flashing, bootloader unlocking, repartitioning, or destructive device operation is part of the initial work. Those steps require verified device compatibility, a tested recovery plan, and explicit approval.
 
+
+## First-device compatibility note
+
+The current development handset is the Samsung Galaxy S20 **SM-G981V** (Snapdragon 865, device family codename x1q). This is not the Exynos SM-G981B / x1s variant. Public device references describe the North American SM-G981V bootloader as locked, so a conventional custom-ROM installation must be treated as unavailable unless the exact handset independently proves otherwise. The x1s ROM images and instructions must never be used on this x1q handset.
+
+For this handset, the practical product target is the fullest supported LEGACY experience running as an Android launcher and companion app suite. The separate custom-firmware track remains research-only until a documented, non-destructive bootloader check and a tested recovery route establish feasibility. Do not pay for unlock services, unlock, root, flash, wipe, or repartition this phone as part of routine development.
+
+References:
+- [SM-G981V model and bootloader compatibility overview](https://is-it-rootable.roufsweb.com/model/sm-g981v/)
+- [Galaxy S20 model-variant compatibility notes](https://www.thecustomdroid.com/samsung-galaxy-s20-magisk-rooting-guide/)
+- [Samsung Galaxy S20 SM-G981V firmware details](https://samfrew.com/download/Galaxy__S20__5G__/nhgz/CCT/G981VSQSCHYC1/G981VOYNCHYC1)
+
 ## Product architecture
 
 - **LEGACY OS Core:** system identity, platform configuration, lifecycle, settings contracts, and shared system services.
