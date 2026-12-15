@@ -86,3 +86,10 @@ LEGACY OS must have a deliberate, product-specific visual identity. The interfac
 ## LEGACY ISLAND status wording
 
 The Island reports whether the Wi-Fi radio is enabled or disabled. This is not the same as confirming an active Wi-Fi connection, so the interface must not describe the radio state as connection status. The Island expand/collapse control exposes button and expanded-state semantics for accessibility.
+
+
+## Hybrid system integration
+
+For the SM-G981V experience release, LEGACY OS integrates at the Android application layer rather than replacing protected firmware components. The launcher can be selected through Android's supported Home app settings. Android remains responsible for the kernel, hardware drivers, privileged System UI, permission enforcement, telephony, biometrics, and system update process.
+
+A component may move to a deeper platform layer only when a supported device build, source provenance, permissions model, security review, and tested recovery path exist. The application must not attempt to impersonate privileged system components or silently change protected settings.
