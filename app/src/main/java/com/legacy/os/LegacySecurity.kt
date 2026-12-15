@@ -1,6 +1,13 @@
 package com.legacy.os
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +56,7 @@ internal data class LinkAssessment(
 @Composable
 fun LegacySecurityCentre(onBack: () -> Unit) {
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val feedbackStore = remember {
         context.getSharedPreferences("legacy_security_feedback", android.content.Context.MODE_PRIVATE)
     }
@@ -63,6 +71,8 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(SecurityBackground)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -97,6 +107,8 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
             label = { Text("Website link", color = SecurityMuted) },
             placeholder = { Text("Paste a link here", color = SecurityMuted) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
             shape = RoundedCornerShape(16.dp)
         )
         Button(
@@ -150,7 +162,6 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
         lastSavedFeedback?.let { saved ->
             Text("Last feedback saved on this device: $saved", color = SecurityMuted, fontSize = 11.sp)
             TextButton(onClick = {
