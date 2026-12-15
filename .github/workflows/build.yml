@@ -28,6 +28,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Run firmware feasibility tool tests
+        run: python3 -m unittest discover -s tools/device-audit -p 'test_*.py' -v
+
       - name: Build APK
         run: gradle --no-daemon assembleDebug
 
