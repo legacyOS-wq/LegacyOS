@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,13 @@ private data class LinkAssessment(
 
 @Composable
 fun LegacySecurityCentre(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val feedbackStore = remember {
+        context.getSharedPreferences("legacy_security_feedback", android.content.Context.MODE_PRIVATE)
+    }
+    var lastSavedFeedback by remember {
+        mutableStateOf(feedbackStore.getString("last_choice", null))
+    }
     var submittedLink by remember { mutableStateOf("") }
     var assessment by remember { mutableStateOf<LinkAssessment?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
@@ -127,7 +135,11 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
                     Text("Was this assessment useful?", color = Color.White, fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         listOf("Scam", "Safe", "Not sure").forEach { choice ->
-                            TextButton(onClick = { feedback = choice }) {
+                            TextButton(onClick = {
+                                feedback = choice
+                                feedbackStore.edit().putString("last_choice", choice).apply()
+                                lastSavedFeedback = choice
+                            }) {
                                 Text(choice, color = if (feedback == choice) SecurityBlue else SecurityMuted)
                             }
                         }
@@ -139,8 +151,17 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
             }
         }
         Spacer(Modifier.weight(1f))
+        lastSavedFeedback?.let { saved ->
+            Text("Last feedback saved on this device: $saved", color = SecurityMuted, fontSize = 11.sp)
+            TextButton(onClick = {
+                feedbackStore.edit().remove("last_choice").apply()
+                lastSavedFeedback = null
+            }) {
+                Text("CLEAR SAVED FEEDBACK", color = SecurityBlue, fontSize = 10.sp)
+            }
+        }
         Text(
-            "This first check runs on your device and looks for a small set of suspicious URL patterns. It does not contact a threat database. No warning does not mean a link is safe.",
+            "Checks run on this device. Feedback saves only your last selected category locally; the link itself is not saved or sent. This checker does not contact a threat database. No warning does not mean a link is safe.",
             color = SecurityMuted,
             fontSize = 11.sp
         )
