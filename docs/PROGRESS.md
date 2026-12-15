@@ -26,6 +26,11 @@ This document records verified repository work. It deliberately does not assign 
 - Build #38: passed — app drawer touch accessibility and Home search reset.
 - Build #39–#44: passed — firmware documentation and device audit additions.
 - Build #45: passed — runs Python device-audit tests before the Android APK build.
+- Build #46: passed — recorded verified engineering progress.
+- Build #47: passed — documented AOSP foundation and host requirements.
+- Build #48: passed — linked firmware assessment and progress documentation.
+- Build #49: passed — hardened the audit against ambiguous ADB targets.
+- Build #50: failed — two newly added tests used incorrectly escaped newline fixtures; the fixtures were corrected in commit `29fac414`, and Build #51 is queued for verification.
 
 CI runs for the Kotlin application do not verify firmware compatibility or bootability.
 
@@ -37,7 +42,7 @@ The official LineageOS device catalogue lists the Exynos Galaxy S20 family as x1
 
 ## Next milestones
 
-1. Obtain a read-only ADB audit from the exact handset and review the output locally.
+1. Obtain a read-only ADB audit from the exact handset using a host computer with Android platform-tools; this remains pending. A browser-based Codespace cannot directly access the phone's USB connection.
 2. Confirm the exact carrier/CSC and bootloader state without changing the phone.
 3. Decide whether to retain SM-G981V as a non-flashable experience target or select a separate, officially supported and unlockable development device.
 4. Select a maintained AOSP-derived base only after the device path is known.
