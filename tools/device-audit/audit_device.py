@@ -51,17 +51,21 @@ def parse_getprop(output: str) -> dict[str, str]:
     return properties
 
 
-def connected_device_count(output: str) -> tuple[int, int]:
-    online = 0
-    unauthorized = 0
-    for line in output.splitlines()[1:]:
+def connected_device_states(output: str) -> list[str]:
+    lines = output.splitlines()
+    if not lines or lines[0].strip() != "List of devices attached":
+        raise AuditError("ADB returned an unrecognised device list.")
+    states = []
+    for line in lines[1:]:
         fields = line.split()
         if len(fields) >= 2:
-            if fields[1] == "device":
-                online += 1
-            elif fields[1] == "unauthorized":
-                unauthorized += 1
-    return online, unauthorized
+            states.append(fields[1])
+    return states
+
+
+def connected_device_count(output: str) -> tuple[int, int]:
+    states = connected_device_states(output)
+    return states.count("device"), states.count("unauthorized")
 
 
 def run_adb(adb: str, args: Sequence[str]) -> str:
@@ -86,11 +90,15 @@ def run_adb(adb: str, args: Sequence[str]) -> str:
 
 def collect_audit(adb: str = "adb") -> dict[str, object]:
     devices = run_adb(adb, ["devices"])
-    online, unauthorized = connected_device_count(devices)
-    if online != 1:
+    states = connected_device_states(devices)
+    online = states.count("device")
+    unauthorized = states.count("unauthorized")
+    if len(states) != 1 or online != 1:
         if unauthorized:
-            raise AuditError("The device is not authorised. Approve the USB debugging prompt on the phone.")
-        raise AuditError(f"Expected exactly one authorised device; found {online}.")
+            raise AuditError("A connected device is not authorised. Approve the USB debugging prompt and leave only the intended device connected.")
+        raise AuditError(
+            f"Expected exactly one listed and authorised device; found {len(states)} listed, {online} authorised."
+        )
 
     raw_properties = parse_getprop(run_adb(adb, ["shell", "getprop"]))
     values = {name: raw_properties.get(prop, "") for name, prop in PROPERTIES.items()}
