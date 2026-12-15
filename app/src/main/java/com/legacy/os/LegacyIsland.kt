@@ -31,9 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val IslandSurface = Color(0xFF191923)
-private val IslandMuted = Color(0xFFAAA6B8)
-private val IslandAccent = Color(0xFFA78BFA)
+private val IslandSurface = Color(0xFF0D1B2C)
+private val IslandMuted = Color(0xFF91AFC8)
+private val IslandAccent = Color(0xFF35BFFF)
 
 @Composable
 fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
@@ -91,7 +91,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
-                        "DEVICE",
+                        "DEVICE STATUS",
                         color = IslandMuted,
                         fontSize = 10.sp,
                         letterSpacing = 1.5.sp
@@ -108,7 +108,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "QUICK SETTINGS",
+                        "CONTROL CENTRE",
                         color = IslandMuted,
                         fontSize = 10.sp,
                         letterSpacing = 1.5.sp
@@ -132,7 +132,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
 @Composable
 private fun IslandAction(label: String, onClick: () -> Unit) {
     Surface(
-        color = Color(0xFF282735),
+        color = Color(0xFF142A40),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.width(66.dp).clickable(onClick = onClick)
     ) {
