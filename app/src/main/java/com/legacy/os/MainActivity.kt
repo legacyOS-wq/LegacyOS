@@ -39,24 +39,24 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Background = Color(0xFF08080D)
-private val SurfaceDark = Color(0xFF171720)
-private val Purple = Color(0xFFA78BFA)
-private val Muted = Color(0xFF9996A8)
+private val Background = Color(0xFF050B16)
+private val SurfaceDark = Color(0xFF0D1B2C)
+private val NeonBlue = Color(0xFF35BFFF)
+private val Muted = Color(0xFF91AFC8)
 
 class MainActivity : ComponentActivity() {
     private var resumeVersion by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(8, 8, 13)
+        window.statusBarColor = android.graphics.Color.rgb(5, 11, 22)
         window.navigationBarColor = android.graphics.Color.rgb(8, 8, 13)
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     background = Background,
                     surface = SurfaceDark,
-                    primary = Purple
+                    primary = NeonBlue
                 )
             ) {
                 LegacyHome(resumeVersion)
@@ -122,7 +122,7 @@ fun LegacyHome(resumeVersion: Int) {
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("LEGACY", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text(" ♧", color = Purple, fontSize = 22.sp)
+            Text(" ♧", color = NeonBlue, fontSize = 22.sp)
             Spacer(Modifier.weight(1f))
             Icon(
                 Icons.Default.Settings,
@@ -161,7 +161,7 @@ fun LegacyHome(resumeVersion: Int) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.GraphicEq, contentDescription = null, tint = Purple)
+                Icon(Icons.Default.GraphicEq, contentDescription = null, tint = NeonBlue)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("YOUR SOUND.", color = Color.White, fontWeight = FontWeight.SemiBold)
@@ -180,7 +180,7 @@ fun LegacyHome(resumeVersion: Int) {
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
             shape = RoundedCornerShape(18.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Purple,
+                focusedBorderColor = NeonBlue,
                 unfocusedBorderColor = SurfaceDark,
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White
@@ -204,13 +204,13 @@ fun LegacyHome(resumeVersion: Int) {
         ) {
             Column(Modifier.padding(17.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Notifications, contentDescription = null, tint = Purple)
+                    Icon(Icons.Default.Notifications, contentDescription = null, tint = NeonBlue)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("NOTIFICATION ACCESS", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             if (notificationAccessEnabled) "Permission enabled" else "Permission not enabled",
-                            color = if (notificationAccessEnabled) Purple else Muted,
+                            color = if (notificationAccessEnabled) NeonBlue else Muted,
                             fontSize = 11.sp
                         )
                     }
@@ -229,7 +229,7 @@ fun LegacyHome(resumeVersion: Int) {
                         context.startActivity(Intent(Settings.ACTION_SETTINGS))
                     }
                 }) {
-                    Text("OPEN NOTIFICATION ACCESS", color = Purple, fontSize = 11.sp)
+                    Text("OPEN NOTIFICATION ACCESS", color = NeonBlue, fontSize = 11.sp)
                 }
             }
         }
@@ -250,7 +250,7 @@ fun LegacyHome(resumeVersion: Int) {
             Spacer(Modifier.weight(1f))
             Text(
                 filtered.size.toString().padStart(2, '0'),
-                color = Purple,
+                color = NeonBlue,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -303,7 +303,7 @@ fun LegacyHome(resumeVersion: Int) {
                         }
                         .padding(8.dp)
                 ) {
-                    Icon(pair.first, contentDescription = pair.second, tint = if (index == 0) Purple else Muted)
+                    Icon(pair.first, contentDescription = pair.second, tint = if (index == 0) NeonBlue else Muted)
                     Text(pair.second, color = Muted, fontSize = 10.sp)
                 }
             }
