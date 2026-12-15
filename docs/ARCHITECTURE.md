@@ -81,3 +81,8 @@ LEGACY OS must have a deliberate, product-specific visual identity. The interfac
 - [Verified engineering progress](PROGRESS.md)
 - [AOSP platform foundation assessment](PLATFORM-FOUNDATION.md)
 - [Firmware replacement gates](FIRMWARE-REPLACEMENT.md)
+
+
+## LEGACY ISLAND status wording
+
+The Island reports whether the Wi-Fi radio is enabled or disabled. This is not the same as confirming an active Wi-Fi connection, so the interface must not describe the radio state as connection status. The Island expand/collapse control exposes button and expanded-state semantics for accessibility.
