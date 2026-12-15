@@ -165,7 +165,7 @@ private fun assessSubmittedLink(input: String): LinkAssessment {
     if (uri.rawUserInfo != null) {
         indicators += "The address contains text before the host that can disguise the real destination."
     }
-    if (host.matches(Regex("""(?:\\d{1,3}\\.){3}\\d{1,3}"""))) {
+    if (host.matches(Regex("""(?:\d{1,3}\.){3}\d{1,3}"""))) {
         indicators += "The destination uses a numeric IP address instead of a normal domain name."
     }
     if (host.split('.').any { it.startsWith("xn--") }) {
