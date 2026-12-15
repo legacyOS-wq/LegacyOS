@@ -60,3 +60,16 @@ References:
 ## Definition of done
 
 A stage is complete only when its implementation, tests, device compatibility, known limitations, and recovery implications are documented. A successful launcher build does not count as a successful custom operating-system build.
+
+## Visual design standard
+
+LEGACY OS must have a deliberate, product-specific visual identity. The interface must not look like a generic AI-generated dashboard, template, or collection of unrelated cards.
+
+- Design around real user tasks and device behaviour; every visible element must have a clear purpose.
+- Keep a consistent type scale, spacing system, icon style, corner treatment, and motion language across the launcher and future system surfaces.
+- Use the LEGACY identity with restraint. Purple is an accent, not a reason to add glow, neon, or decoration everywhere.
+- Prefer strong hierarchy, considered negative space, precise alignment, and clear labels over crowded panels and repetitive cards.
+- Do not add stock imagery, fake statistics, placeholder activity, invented system states, or controls that do not work.
+- Use native Android capabilities where appropriate, while making the LEGACY interface feel like one coherent product.
+- Respect accessibility, readable contrast, touch target sizes, reduced motion, and different screen sizes.
+- Validate visual decisions on the actual target handset; a successful compile is not proof that the interface looks or behaves correctly.
