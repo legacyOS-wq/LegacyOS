@@ -12,6 +12,20 @@ Build LEGACY OS as a complete, independently branded operating-system distributi
 - Public compatibility references describe the SM-G981V bootloader as locked. This is a blocker until the exact handset's unlockability is established from reliable, device-specific evidence.
 - No bootloader unlock, root, flashing, wiping, repartitioning, or firmware installation is authorised by this document.
 
+
+## Initial compatibility research (15 December 2026)
+
+The available community compatibility listing for the Snapdragon S20 family names SM-G981N, SM-G9810, SM-G981U1 and selected regional variants under x1q. It separately says US carrier U and Canadian W models require an unlocked bootloader. It does **not** list SM-G981V in the supported x1q variants. This must not be interpreted as SM-G981V support.
+
+A separate model-specific compatibility reference classifies SM-G981V as bootloader-locked and reports no supported custom recovery or kernel route. This is third-party information, not confirmation from Samsung, so the device still needs a non-destructive check of its actual unlock state. Taken together, these sources provide no verified firmware installation path for the user's exact handset.
+
+Sources:
+- [Community x1q compatibility listing](https://sourceforge.net/projects/minsos/files/x1q/)
+- [SM-G981V bootloader compatibility reference](https://is-it-rootable.roufsweb.com/model/sm-g981v/)
+- [SM-G981V stock firmware identifiers and hardware details](https://samfrew.com/download/Galaxy__S20__5G__/nhgz/CCT/G981VSQSCHYC1/G981VOYNCHYC1)
+
+No instructions in these sources authorise flashing. Do not attempt to substitute SM-G981U1, SM-G9810, SM-G981N, or x1s packages for SM-G981V.
+
 ## What a real firmware replacement requires
 
 1. A legally and technically usable base platform and a reproducible source/build environment.
