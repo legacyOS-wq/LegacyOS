@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -297,6 +298,7 @@ fun LegacyHome(resumeVersion: Int) {
                     modifier = Modifier
                         .clickable {
                             when (index) {
+                                0 -> search = ""
                                 1 -> {
                                     searchFocusRequester.requestFocus()
                                     keyboardController?.show()
@@ -326,6 +328,7 @@ fun AppTile(app: ResolveInfo) {
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
+                role = Role.Button,
                 onClick = {
                     pm.getLaunchIntentForPackage(app.activityInfo.packageName)?.let {
                         context.startActivity(it)
@@ -347,12 +350,13 @@ fun AppTile(app: ResolveInfo) {
             factory = {
                 ImageView(it).apply {
                     setImageDrawable(app.loadIcon(pm))
+                    contentDescription = app.loadLabel(pm).toString()
                     scaleType = ImageView.ScaleType.FIT_CENTER
                 }
             },
-            modifier = Modifier.size(43.dp)
+            modifier = Modifier.size(48.dp)
         )
         Spacer(Modifier.height(7.dp))
-        Text(app.loadLabel(pm).toString(), color = Color.White, fontSize = 10.sp, maxLines = 1)
+        Text(app.loadLabel(pm).toString(), color = Color.White, fontSize = 11.sp, maxLines = 1)
     }
 }
