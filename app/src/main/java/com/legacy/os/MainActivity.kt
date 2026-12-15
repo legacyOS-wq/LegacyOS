@@ -112,7 +112,9 @@ fun LegacyHome(resumeVersion: Int) {
         SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now))
     }
     val date = remember(now) {
-        SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now))
+        val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+        val datePattern = AndroidDateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+        SimpleDateFormat(datePattern, locale).format(Date(now))
     }
     val hour = remember(now) {
         java.util.Calendar.getInstance().apply { timeInMillis = now }
