@@ -7,6 +7,7 @@ import android.content.pm.ResolveInfo
 import android.os.Bundle
 import android.widget.ImageView
 import android.provider.Settings
+import android.text.format.DateFormat as AndroidDateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -96,13 +97,16 @@ fun LegacyHome(resumeVersion: Int) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            now = System.currentTimeMillis()
-            delay(1_000L)
+            val currentTime = System.currentTimeMillis()
+            now = currentTime
+            val millisUntilNextMinute = 60_000L - (currentTime % 60_000L)
+            delay(millisUntilNextMinute)
         }
     }
 
     val time = remember(now) {
-        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now))
+        val pattern = if (AndroidDateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
+        SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now))
     }
     val date = remember(now) {
         SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now))
