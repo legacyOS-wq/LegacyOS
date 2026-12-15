@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -118,10 +117,10 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        IslandAction("Wi-Fi", Modifier.weight(1f)) { onOpenSettings("wifi") }
-                        IslandAction("Sound", Modifier.weight(1f)) { onOpenSettings("sound") }
-                        IslandAction("Display", Modifier.weight(1f)) { onOpenSettings("display") }
-                        IslandAction("Battery", Modifier.weight(1f)) { onOpenSettings("battery") }
+                        IslandAction("Wi-Fi") { onOpenSettings("wifi") }
+                        IslandAction("Sound") { onOpenSettings("sound") }
+                        IslandAction("Display") { onOpenSettings("display") }
+                        IslandAction("Battery") { onOpenSettings("battery") }
                     }
                 }
             }
@@ -130,11 +129,11 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
 }
 
 @Composable
-private fun IslandAction(label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun IslandAction(label: String, onClick: () -> Unit) {
     Surface(
         color = Color(0xFF282735),
         shape = RoundedCornerShape(14.dp),
-        modifier = modifier.clickable(onClick = onClick)
+        modifier = Modifier.width(66.dp).clickable(onClick = onClick)
     ) {
         Text(
             label,
