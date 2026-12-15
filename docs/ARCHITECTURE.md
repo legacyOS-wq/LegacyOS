@@ -74,3 +74,10 @@ LEGACY OS must have a deliberate, product-specific visual identity. The interfac
 - Use native Android capabilities where appropriate, while making the LEGACY interface feel like one coherent product.
 - Respect accessibility, readable contrast, touch target sizes, reduced motion, and different screen sizes.
 - Validate visual decisions on the actual target handset; a successful compile is not proof that the interface looks or behaves correctly.
+
+
+## Firmware engineering records
+
+- [Verified engineering progress](PROGRESS.md)
+- [AOSP platform foundation assessment](PLATFORM-FOUNDATION.md)
+- [Firmware replacement gates](FIRMWARE-REPLACEMENT.md)
