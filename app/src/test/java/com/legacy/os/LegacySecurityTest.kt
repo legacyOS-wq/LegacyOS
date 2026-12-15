@@ -36,4 +36,17 @@ class LegacySecurityTest {
         assertEquals("NO OBVIOUS URL WARNING SIGNS", result.title)
         assertTrue(result.explanation.contains("does not verify"))
     }
+    @Test
+    fun refusesUnsupportedUrlSchemes() {
+        val result = assessSubmittedLink("ftp://example.com/download")
+        assertEquals("LINK COULD NOT BE CHECKED", result.title)
+        assertTrue(result.explanation.contains("only examines HTTP and HTTPS"))
+    }
+
+    @Test
+    fun acceptsUppercaseHttpsScheme() {
+        val result = assessSubmittedLink("HTTPS://example.com")
+        assertEquals("NO OBVIOUS URL WARNING SIGNS", result.title)
+    }
+
 }
