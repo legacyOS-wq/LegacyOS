@@ -1,13 +1,14 @@
 package com.legacy.os
 
 import android.content.Intent
+import android.content.pm.ResolveInfo
 import android.os.Bundle
 import android.widget.ImageView
-import android.content.pm.ResolveInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -19,8 +20,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,84 +40,225 @@ private val Purple = Color(0xFFA78BFA)
 private val Muted = Color(0xFF9996A8)
 
 class MainActivity : ComponentActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
-  super.onCreate(savedInstanceState)
-  window.statusBarColor = android.graphics.Color.rgb(8, 8, 13)
-  window.navigationBarColor = android.graphics.Color.rgb(8, 8, 13)
-  setContent { MaterialTheme(colorScheme = darkColorScheme(background=Background, surface=SurfaceDark, primary=Purple)) { LegacyHome() } }
- }
+    private var resumeVersion by mutableIntStateOf(0)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(8, 8, 13)
+        window.navigationBarColor = android.graphics.Color.rgb(8, 8, 13)
+        setContent {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    background = Background,
+                    surface = SurfaceDark,
+                    primary = Purple
+                )
+            ) {
+                LegacyHome(resumeVersion)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumeVersion++
+    }
 }
 
 @Composable
-fun LegacyHome() {
- val context = LocalContext.current
- val pm = context.packageManager
- val apps = remember {
-  val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-  pm.queryIntentActivities(intent, 0).filter { it.activityInfo.packageName != context.packageName }.distinctBy { it.activityInfo.packageName }.sortedBy { it.loadLabel(pm).toString().lowercase() }
- }
- var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
- LaunchedEffect(Unit) {
-  while (true) {
-   now = System.currentTimeMillis()
-   delay(1_000L)
-  }
- }
- val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now)) }
- val date = remember(now) { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now)) }
- val hour = remember(now) { java.util.Calendar.getInstance().apply { timeInMillis = now }.get(java.util.Calendar.HOUR_OF_DAY) }
- val greeting = when (hour) {
-  in 5..11 -> "GOOD MORNING."
-  in 12..16 -> "GOOD AFTERNOON."
-  in 17..21 -> "GOOD EVENING."
-  else -> "GOOD NIGHT."
- }
- var search by remember { mutableStateOf("") }
- Column(Modifier.fillMaxSize().background(Background).statusBarsPadding().navigationBarsPadding().padding(horizontal=22.dp)) {
-  Spacer(Modifier.height(24.dp))
-  Row(verticalAlignment=Alignment.CenterVertically) {
-   Text("LEGACY", color=Color.White, fontSize=19.sp, fontWeight=FontWeight.Bold)
-   Text(" ♧", color=Purple, fontSize=22.sp)
-   Spacer(Modifier.weight(1f))
-   Icon(Icons.Default.Settings, "Settings", tint=Muted, modifier=Modifier.clickable { context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) })
-  }
-  Spacer(Modifier.height(35.dp))
-  Text(greeting, color=Muted, fontSize=12.sp, letterSpacing=3.sp)
-  Spacer(Modifier.height(8.dp))
-  Text(time, color=Color.White, fontSize=sixty(), fontWeight=FontWeight.Light)
-  Text(date, color=Muted, fontSize=14.sp)
-  Spacer(Modifier.height(25.dp))
-  Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark), shape=RoundedCornerShape(25.dp), modifier=Modifier.fillMaxWidth()) {
-   Row(Modifier.padding(20.dp), verticalAlignment=Alignment.CenterVertically) {
-    Icon(Icons.Default.GraphicEq, null, tint=Purple)
-    Spacer(Modifier.width(12.dp))
-    Column { Text("YOUR SOUND.", color=Color.White, fontWeight=FontWeight.SemiBold); Text("Music without the noise.", color=Muted, fontSize=12.sp) }
-   }
-  }
-  Spacer(Modifier.height(25.dp))
-  OutlinedTextField(value=search, onValueChange={search=it}, modifier=Modifier.fillMaxWidth(), singleLine=true, placeholder={Text("Search your apps...", color=Muted)}, leadingIcon={Icon(Icons.Default.Search, null, tint=Muted)}, shape=RoundedCornerShape(18.dp), colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Purple, unfocusedBorderColor=SurfaceDark, focusedTextColor=Color.White, unfocusedTextColor=Color.White))
-  Spacer(Modifier.height(22.dp))
-  Text("YOUR APPLICATIONS", color=Color.White, fontWeight=FontWeight.SemiBold, fontSize=13.sp, letterSpacing=1.5.sp)
-  Spacer(Modifier.height(14.dp))
-  val filtered=apps.filter { it.loadLabel(pm).toString().contains(search,true) }
-  LazyVerticalGrid(columns=GridCells.Fixed(4), modifier=Modifier.weight(1f), horizontalArrangement=Arrangement.spacedBy(8.dp), verticalArrangement=Arrangement.spacedBy(15.dp)) { items(filtered) { AppTile(it) } }
-  Row(Modifier.fillMaxWidth().padding(vertical=12.dp), horizontalArrangement=Arrangement.SpaceEvenly) {
-   listOf(Icons.Default.Home to "Home", Icons.Default.Search to "Search", Icons.Default.Settings to "Settings").forEachIndexed { index,pair ->
-    Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.clickable { if(index==2) context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }.padding(8.dp)) { Icon(pair.first,null,tint=if(index==0) Purple else Muted); Text(pair.second,color=Muted,fontSize=10.sp) }
-   }
-  }
- }
+fun LegacyHome(resumeVersion: Int) {
+    val context = LocalContext.current
+    val pm = context.packageManager
+    val apps = remember(resumeVersion) {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        pm.queryIntentActivities(intent, 0)
+            .filter { it.activityInfo.packageName != context.packageName }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+    }
+
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1_000L)
+        }
+    }
+
+    val time = remember(now) {
+        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(now))
+    }
+    val date = remember(now) {
+        SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now))
+    }
+    val hour = remember(now) {
+        java.util.Calendar.getInstance().apply { timeInMillis = now }
+            .get(java.util.Calendar.HOUR_OF_DAY)
+    }
+    val greeting = when (hour) {
+        in 5..11 -> "GOOD MORNING."
+        in 12..16 -> "GOOD AFTERNOON."
+        in 17..21 -> "GOOD EVENING."
+        else -> "GOOD NIGHT."
+    }
+
+    var search by remember { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 22.dp)
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("LEGACY", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(" ♧", color = Purple, fontSize = 22.sp)
+            Spacer(Modifier.weight(1f))
+            Icon(
+                Icons.Default.Settings,
+                contentDescription = "Open device settings",
+                tint = Muted,
+                modifier = Modifier.clickable {
+                    context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                }
+            )
+        }
+
+        Spacer(Modifier.height(35.dp))
+        Text(greeting, color = Muted, fontSize = 12.sp, letterSpacing = 3.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(time, color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
+        Text(date, color = Muted, fontSize = 14.sp)
+
+        Spacer(Modifier.height(25.dp))
+        Card(
+            colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+            shape = RoundedCornerShape(25.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.GraphicEq, contentDescription = null, tint = Purple)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("YOUR SOUND.", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Music without the noise.", color = Muted, fontSize = 12.sp)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(25.dp))
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+            singleLine = true,
+            placeholder = { Text("Search your apps...", color = Muted) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
+            shape = RoundedCornerShape(18.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Purple,
+                unfocusedBorderColor = SurfaceDark,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            )
+        )
+
+        Spacer(Modifier.height(22.dp))
+        Text(
+            "YOUR APPLICATIONS",
+            color = Color.White,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            letterSpacing = 1.5.sp
+        )
+        Spacer(Modifier.height(14.dp))
+
+        val filtered = apps.filter { it.loadLabel(pm).toString().contains(search, true) }
+        if (filtered.isEmpty()) {
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    if (search.isBlank()) "No launchable apps found." else "No apps match your search.",
+                    color = Muted,
+                    fontSize = 13.sp
+                )
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 72.dp),
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(15.dp)
+            ) {
+                items(filtered, key = { it.activityInfo.packageName }) { AppTile(it) }
+            }
+        }
+
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            listOf(
+                Icons.Default.Home to "Home",
+                Icons.Default.Search to "Search",
+                Icons.Default.Settings to "Settings"
+            ).forEachIndexed { index, pair ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clickable {
+                            when (index) {
+                                1 -> {
+                                    searchFocusRequester.requestFocus()
+                                    keyboardController?.show()
+                                }
+                                2 -> context.startActivity(
+                                    Intent(android.provider.Settings.ACTION_SETTINGS)
+                                )
+                            }
+                        }
+                        .padding(8.dp)
+                ) {
+                    Icon(pair.first, contentDescription = pair.second, tint = if (index == 0) Purple else Muted)
+                    Text(pair.second, color = Muted, fontSize = 10.sp)
+                }
+            }
+        }
+    }
 }
 
 @Composable
 fun AppTile(app: ResolveInfo) {
- val context=LocalContext.current
- val pm=context.packageManager
- Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.fillMaxWidth().clickable { pm.getLaunchIntentForPackage(app.activityInfo.packageName)?.let { context.startActivity(it) } }.padding(vertical=8.dp)) {
-  AndroidView(factory={ ImageView(it).apply { setImageDrawable(app.loadIcon(pm)); scaleType=ImageView.ScaleType.FIT_CENTER } }, modifier=Modifier.size(43.dp))
-  Spacer(Modifier.height(7.dp))
-  Text(app.loadLabel(pm).toString(),color=Color.White,fontSize=10.sp,maxLines=1)
- }
+    val context = LocalContext.current
+    val pm = context.packageManager
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                pm.getLaunchIntentForPackage(app.activityInfo.packageName)?.let {
+                    context.startActivity(it)
+                }
+            }
+            .padding(vertical = 8.dp)
+    ) {
+        AndroidView(
+            factory = {
+                ImageView(it).apply {
+                    setImageDrawable(app.loadIcon(pm))
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }
+            },
+            modifier = Modifier.size(43.dp)
+        )
+        Spacer(Modifier.height(7.dp))
+        Text(app.loadLabel(pm).toString(), color = Color.White, fontSize = 10.sp, maxLines = 1)
+    }
 }
-
-private fun sixty() = 60.sp
