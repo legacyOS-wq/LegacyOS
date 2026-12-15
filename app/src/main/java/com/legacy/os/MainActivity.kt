@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun LegacyHome(resumeVersion: Int) {
+fun LegacyHome(resumeVersion: Int) {\n    var securityOpen by remember { mutableStateOf(false) }\n    if (securityOpen) {\n        LegacySecurityCentre(onBack = { securityOpen = false })\n        return\n    }
     val context = LocalContext.current
     val pm = context.packageManager
     val apps = remember(resumeVersion) {
@@ -158,14 +158,14 @@ fun LegacyHome(resumeVersion: Int) {
         Card(
             colors = CardDefaults.cardColors(containerColor = SurfaceDark),
             shape = RoundedCornerShape(25.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().clickable { securityOpen = true }
         ) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.GraphicEq, contentDescription = null, tint = NeonBlue)
+                Icon(Icons.Default.Security, contentDescription = null, tint = NeonBlue)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("YOUR SOUND.", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text("Music without the noise.", color = Muted, fontSize = 12.sp)
+                    Text("SECURITY CENTRE", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Check suspicious links on this device.", color = Muted, fontSize = 12.sp)
                 }
             }
         }
