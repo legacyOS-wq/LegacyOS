@@ -4,6 +4,10 @@ Last updated: 15 December 2026
 
 This document records verified repository work. It deliberately does not assign a percentage to unfinished firmware work.
 
+## Current product scope
+
+LEGACY OS is being developed as an Android launcher for now. Firmware replacement is not an active build target. The only firmware-side work permitted at this stage is research into a verified bootloader path and a tested recovery route; no unlock, root, flashing, wiping, or repartitioning is authorised.
+
 ## Current verified state
 
 | Area | State | Evidence |
@@ -92,3 +96,11 @@ No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware ins
 - The launcher checks the currently resolved Home activity and only shows the setup prompt when LEGACY OS is not the selected Home app.
 - This does not replace Samsung System UI, the Android framework, kernel, or firmware.
 - Physical-device behaviour remains unverified until tested on the SM-G981V.
+
+
+## Scope decision — launcher-first
+
+- The active deliverable is the LEGACY OS Android launcher and its supported companion features.
+- Firmware replacement remains paused while a verified bootloader path and recovery route are investigated for a compatible device.
+- No firmware compatibility, unlockability, or recovery claim is accepted without model-specific evidence and a practical recovery test.
+- Existing launcher work must not be presented as firmware progress.
