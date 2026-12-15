@@ -2,16 +2,17 @@
 
 ## Product direction
 
-LEGACY OS is intended to become an independent operating system, not remain a launcher skin. The first development target is the Samsung Galaxy S20 family. The current Android application is a prototype and compatibility starting point; it is not the operating system itself. The firmware replacement gates, device constraints, and platform milestones are defined in [FIRMWARE-REPLACEMENT.md](FIRMWARE-REPLACEMENT.md).
+**Current product scope: LEGACY OS is a launcher for now.** The immediate goal is to deliver a polished, reliable Android launcher and companion experience for the Samsung Galaxy S20 SM-G981V. Firmware replacement is paused as an implementation goal while we investigate a verified bootloader-unlock path and a tested recovery route for an explicitly supported device. The research gates and device constraints are defined in [FIRMWARE-REPLACEMENT.md](FIRMWARE-REPLACEMENT.md). Do not build or imply firmware replacement until those gates are satisfied and the user explicitly approves a separate platform project.
 
 ## Device reality and development path
 
 A full replacement requires control of the device boot chain, a compatible kernel, device-specific hardware support, a bootable system image, and a recovery path. Android applications cannot replace these components on their own.
 
-Development therefore proceeds in two tracks:
+Development currently has one active track:
 
-1. **Experience track:** continue improving the existing Android launcher so it can be installed and tested safely on the current phone.
-2. **Platform track:** investigate bootloader unlockability, device variant, kernel sources, device trees, vendor components, recovery support, and the feasibility of a custom Android-based system image.
+1. **Launcher track (active):** improve and verify the Android launcher using supported Android APIs, without replacing protected system components.
+
+The firmware feasibility work is research-only and limited to finding reliable, model-specific evidence for bootloader eligibility and a safe, tested recovery route. No firmware build or device modification is in scope until both are verified.
 
 No firmware flashing, bootloader unlocking, repartitioning, or destructive device operation is part of the initial work. Those steps require verified device compatibility, a tested recovery plan, and explicit approval.
 
@@ -56,7 +57,7 @@ References:
 6. **LEGACY Security:** introduce transparent permission controls, user-initiated scam checks, evidence-based warnings and feedback. Private content must not be inspected without explicit user action and consent.
 7. **LEGACY Updates:** establish update verification, diagnostics, recovery planning and controlled releases.
 
-The separate platform-feasibility track remains research-only for the SM-G981V until device compatibility and a tested recovery route are established.
+The firmware feasibility track remains research-only. Launcher development continues independently while a verified bootloader and recovery route are investigated.
 
 ## Definition of done
 
