@@ -1,6 +1,7 @@
 package com.legacy.os
 
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.ResolveInfo
 import android.os.Bundle
 import android.widget.ImageView
@@ -8,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -182,16 +184,27 @@ fun LegacyHome(resumeVersion: Int) {
         )
 
         Spacer(Modifier.height(22.dp))
-        Text(
-            "YOUR APPLICATIONS",
-            color = Color.White,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            letterSpacing = 1.5.sp
-        )
-        Spacer(Modifier.height(14.dp))
-
         val filtered = apps.filter { it.loadLabel(pm).toString().contains(search, true) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "YOUR APPLICATIONS",
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                letterSpacing = 1.5.sp
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                filtered.size.toString().padStart(2, '0'),
+                color = Purple,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Spacer(Modifier.height(14.dp))
         if (filtered.isEmpty()) {
             Box(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -255,11 +268,22 @@ fun AppTile(app: ResolveInfo) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                pm.getLaunchIntentForPackage(app.activityInfo.packageName)?.let {
-                    context.startActivity(it)
-                }
-            }
+            .combinedClickable(
+                onClick = {
+                    pm.getLaunchIntentForPackage(app.activityInfo.packageName)?.let {
+                        context.startActivity(it)
+                    }
+                },
+                onLongClick = {
+                    val details = Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                    ).apply {
+                        data = Uri.parse("package:${app.activityInfo.packageName}")
+                    }
+                    runCatching { context.startActivity(details) }
+                },
+                onLongClickLabel = "Open app details"
+            )
             .padding(vertical = 8.dp)
     ) {
         AndroidView(
