@@ -71,7 +71,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun LegacyHome(resumeVersion: Int) {\n    var securityOpen by remember { mutableStateOf(false) }\n    if (securityOpen) {\n        LegacySecurityCentre(onBack = { securityOpen = false })\n        return\n    }
+fun LegacyHome(resumeVersion: Int) {
+    var securityOpen by remember { mutableStateOf(false) }
+    if (securityOpen) {
+        LegacySecurityCentre(onBack = { securityOpen = false })
+        return
+    }
     val context = LocalContext.current
     val pm = context.packageManager
     val apps = remember(resumeVersion) {
