@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +63,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             0
         ) == 1
         val wifiLabel = runCatching {
-            if (wifi?.isWifiEnabled == true) "Wi-Fi on" else "Wi-Fi off"
+            if (wifi?.isWifiEnabled == true) "Wi-Fi enabled" else "Wi-Fi disabled"
         }.getOrDefault("Wi-Fi unavailable")
         val soundLabel = when (audio?.ringerMode) {
             android.media.AudioManager.RINGER_MODE_SILENT -> "Silent"
@@ -82,7 +84,9 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
         Surface(
             color = Color(0xFF030305),
             shape = RoundedCornerShape(30.dp),
-            modifier = Modifier.clickable { expanded = !expanded }
+            modifier = Modifier
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 17.dp, vertical = 10.dp),
