@@ -133,10 +133,11 @@ fun LegacyHome(resumeVersion: Int) {
         }
 
         Spacer(Modifier.height(16.dp))
-        LegacyIsland { destination ->
+        LegacyIsland(resumeVersion) { destination ->
             val settingsAction = when (destination) {
                 "wifi" -> android.provider.Settings.ACTION_WIFI_SETTINGS
                 "sound" -> android.provider.Settings.ACTION_SOUND_SETTINGS
+                "display" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
                 else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
             }
             runCatching {
