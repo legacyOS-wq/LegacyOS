@@ -129,7 +129,20 @@ fun LegacyHome(resumeVersion: Int) {
             )
         }
 
-        Spacer(Modifier.height(35.dp))
+        Spacer(Modifier.height(16.dp))
+        LegacyIsland { destination ->
+            val settingsAction = when (destination) {
+                "wifi" -> android.provider.Settings.ACTION_WIFI_SETTINGS
+                "sound" -> android.provider.Settings.ACTION_SOUND_SETTINGS
+                else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
+            }
+            runCatching {
+                context.startActivity(Intent(settingsAction))
+            }.onFailure {
+                context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+            }
+        }
+        Spacer(Modifier.height(22.dp))
         Text(greeting, color = Muted, fontSize = 12.sp, letterSpacing = 3.sp)
         Spacer(Modifier.height(8.dp))
         Text(time, color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
