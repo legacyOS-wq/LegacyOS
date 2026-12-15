@@ -2,7 +2,7 @@
 
 ## Product direction
 
-LEGACY OS is intended to become an independent operating system, not remain a launcher skin. The first development target is the Samsung Galaxy S20 family. The current Android application is a prototype and compatibility starting point; it is not the operating system itself.
+LEGACY OS is intended to become an independent operating system, not remain a launcher skin. The first development target is the Samsung Galaxy S20 family. The current Android application is a prototype and compatibility starting point; it is not the operating system itself. The firmware replacement gates, device constraints, and platform milestones are defined in [FIRMWARE-REPLACEMENT.md](FIRMWARE-REPLACEMENT.md).
 
 ## Device reality and development path
 
