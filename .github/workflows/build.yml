@@ -31,6 +31,9 @@ jobs:
       - name: Run firmware feasibility tool tests
         run: python3 -m unittest discover -s tools/device-audit -p 'test_*.py' -v
 
+      - name: Run Android unit tests
+        run: gradle --no-daemon testDebugUnitTest
+
       - name: Build APK
         run: gradle --no-daemon assembleDebug
 
