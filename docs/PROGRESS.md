@@ -55,6 +55,12 @@ The official LineageOS device catalogue lists the Exynos Galaxy S20 family as x1
 No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware installation has been performed or authorised. Do not use x1s images or instructions on x1q hardware. No APK, screenshot, or CI result should be described as a completed operating system.
 
 
+## Home clock behaviour
+
+- The Home clock now follows Android's configured 12-hour or 24-hour preference.
+- The displayed minute clock refreshes at the next minute boundary instead of recomposing every second.
+- CI verifies compilation and unit tests; actual display formatting still requires handset verification.
+
 ## Launcher search refinement
 
 - Added a one-tap clear action to the app search field; it appears only when a query is present.
