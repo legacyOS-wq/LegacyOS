@@ -167,7 +167,7 @@ fun LegacyHome(resumeVersion: Int) {
     var clockCustomisationOpen by remember { mutableStateOf(false) }
     val clockStyles = listOf(
         "CLASSIC" to FontFamily.SansSerif,
-        "ROUNDED" to FontFamily.Cursive,
+        "ROUNDED" to FontFamily.SansSerif,
         "SERIF" to FontFamily.Serif,
         "MONOSPACED" to FontFamily.Monospace
     )
@@ -249,7 +249,7 @@ fun LegacyHome(resumeVersion: Int) {
             fontSize = if (clockStyle == 1) 58.sp else 60.sp,
             fontWeight = when (clockStyle) {
                 0 -> FontWeight.Light
-                1 -> FontWeight.Normal
+                1 -> FontWeight.SemiBold
                 2 -> FontWeight.Normal
                 else -> FontWeight.Light
             },
