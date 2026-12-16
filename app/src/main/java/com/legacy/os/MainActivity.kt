@@ -448,7 +448,11 @@ fun LegacyHome(resumeVersion: Int) {
                                     color = clockColors[clockColor],
                                     fontSize = 25.sp,
                                     fontFamily = style.second,
-                                    fontWeight = if (index == 0 || index == 3) FontWeight.Light else FontWeight.Normal,
+                                    fontWeight = when (index) {
+                                        0, 3 -> FontWeight.Light
+                                        1 -> FontWeight.SemiBold
+                                        else -> FontWeight.Normal
+                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(style.first, color = if (clockStyle == index) NeonBlue else Muted, fontSize = 11.sp)
