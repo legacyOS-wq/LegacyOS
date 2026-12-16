@@ -26,6 +26,23 @@ Before enabling a signed release workflow:
 
 If the original signing key is lost, Android will normally reject an update signed by a different key. Do not rotate the key casually.
 
+## Signed release candidate workflow
+
+The repository now has a separate, manual-only workflow at `.github/workflows/signed-release.yml`. It does not run on ordinary pushes and it fails closed when the four owner-managed signing secrets are absent.
+
+Configure these GitHub Actions secrets only after the project owner has generated and backed up a dedicated upload keystore in a trusted environment:
+
+- `LEGACY_RELEASE_KEYSTORE_BASE64`: base64-encoded keystore file.
+- `LEGACY_RELEASE_STORE_PASSWORD`: keystore password.
+- `LEGACY_RELEASE_KEY_ALIAS`: signing key alias.
+- `LEGACY_RELEASE_KEY_PASSWORD`: signing key password.
+
+The workflow restores the keystore only to the runner's temporary directory, runs unit tests, builds an Android App Bundle, verifies its JAR signature, prints the public certificate details, and creates a SHA-256 checksum. It never uploads the private keystore as an artifact. The release build is not minified yet; shrinking is a separate change that requires its own runtime verification.
+
+Do not create these secrets from a keystore that has not been securely backed up. Do not paste passwords or keystore contents into issues, commits, chat, or source files. The workflow is intentionally not usable until the owner configures the secrets.
+
+For controlled handset distribution, the preferred next route is to upload the signed AAB to the Google Play Console internal testing track and invite the handset owner's tester account. Internal testing supports up to 100 testers. Play distribution provides a managed signing path, but it does not guarantee that every Play Protect warning will disappear; any warning must still be investigated rather than bypassed.
+
 ## Update policy
 
 - Increase the app version code for every distributed update.
