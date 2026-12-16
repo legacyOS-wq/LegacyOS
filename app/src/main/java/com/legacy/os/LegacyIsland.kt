@@ -51,8 +51,15 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
         val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         val percentage = if (level >= 0 && scale > 0) level * 100 / scale else null
+        val chargingState = when (status?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
+            BatteryManager.BATTERY_STATUS_FULL -> "Fully charged"
+            BatteryManager.BATTERY_STATUS_DISCHARGING -> "Not charging"
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not charging"
+            else -> "Charging status unavailable"
+        }
         val powerManager = context.getSystemService(PowerManager::class.java)
-        percentage to (powerManager?.isPowerSaveMode == true)
+        Triple(percentage, powerManager?.isPowerSaveMode, chargingState)
     }
     val connectionStatus = remember(refreshKey) {
         val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
@@ -146,7 +153,15 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                         buildString {
                             append(battery.first?.let { "Battery $it%" } ?: "Battery status unavailable")
                             append("  ·  ")
-                            append(if (battery.second) "Power saving on" else "Power saving off")
+                            append(battery.third)
+                            append("  ·  ")
+                            append(
+                                when (battery.second) {
+                                    true -> "Power saving on"
+                                    false -> "Power saving off"
+                                    null -> "Power saving status unavailable"
+                                }
+                            )
                         },
                         color = Color.White,
                         fontSize = 12.sp
