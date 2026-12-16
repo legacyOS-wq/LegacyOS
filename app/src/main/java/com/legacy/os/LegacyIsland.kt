@@ -111,8 +111,13 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             shape = RoundedCornerShape(30.dp),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .clickable(role = Role.Button) { expanded = !expanded }
-                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+                .clickable(
+                    onClickLabel = if (expanded) "Collapse LEGACY ISLAND" else "Expand LEGACY ISLAND",
+                    role = Role.Button
+                ) { expanded = !expanded }
+                .semantics {
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                }
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 17.dp, vertical = 10.dp),
@@ -211,7 +216,11 @@ private fun RowScope.IslandAction(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .weight(1f)
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                onClickLabel = "Open $label settings",
+                role = Role.Button,
+                onClick = onClick
+            )
     ) {
         androidx.compose.foundation.layout.Box(
             modifier = Modifier.padding(horizontal = 3.dp, vertical = 12.dp),
