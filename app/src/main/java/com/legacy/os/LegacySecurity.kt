@@ -207,7 +207,7 @@ internal fun assessSubmittedLink(input: String): LinkAssessment {
     if (uri.rawUserInfo != null) {
         indicators += "The address contains text before the host that can disguise the real destination."
     }
-    if (host.matches(Regex("""(?:\d{1,3}\.){3}\d{1,3}"""))) {
+    if (isIpv4Address(host)) {
         indicators += "The destination uses a numeric IP address instead of a normal domain name."
     }
     if (host.split('.').any { it.startsWith("xn--") }) {
@@ -233,5 +233,15 @@ internal fun assessSubmittedLink(input: String): LinkAssessment {
             "One or more URL characteristics need attention. These indicators are not proof of a scam.",
             indicators
         )
+    }
+}
+
+
+private fun isIpv4Address(host: String): Boolean {
+    val octets = host.split('.')
+    return octets.size == 4 && octets.all { octet ->
+        octet.isNotEmpty() &&
+            octet.all(Char::isDigit) &&
+            octet.toIntOrNull()?.let { it in 0..255 } == true
     }
 }
