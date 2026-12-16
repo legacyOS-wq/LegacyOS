@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -153,6 +155,29 @@ fun LegacyHome(resumeVersion: Int) {
         else -> "GOOD NIGHT."
     }
 
+    val clockPreferences = remember(context) {
+        context.getSharedPreferences("legacy_clock_preferences", android.content.Context.MODE_PRIVATE)
+    }
+    var clockStyle by remember {
+        mutableIntStateOf(clockPreferences.getInt("clock_style", 0).coerceIn(0, 3))
+    }
+    var clockColor by remember {
+        mutableIntStateOf(clockPreferences.getInt("clock_color", 0).coerceIn(0, 3))
+    }
+    var clockCustomisationOpen by remember { mutableStateOf(false) }
+    val clockStyles = listOf(
+        "CLASSIC" to FontFamily.SansSerif,
+        "ROUNDED" to FontFamily.Cursive,
+        "SERIF" to FontFamily.Serif,
+        "MONOSPACED" to FontFamily.Monospace
+    )
+    val clockColors = listOf(
+        Color.White,
+        NeonBlue,
+        Color(0xFFB9A5FF),
+        Color(0xFFFFD6A5)
+    )
+
     var search by remember { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -218,8 +243,27 @@ fun LegacyHome(resumeVersion: Int) {
         }
         Text(greeting, color = Muted, fontSize = 12.sp, letterSpacing = 3.sp)
         Spacer(Modifier.height(8.dp))
-        Text(time, color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
+        Text(
+            time,
+            color = clockColors[clockColor],
+            fontSize = if (clockStyle == 1) 58.sp else 60.sp,
+            fontWeight = when (clockStyle) {
+                0 -> FontWeight.Light
+                1 -> FontWeight.Normal
+                2 -> FontWeight.Normal
+                else -> FontWeight.Light
+            },
+            fontFamily = clockStyles[clockStyle].second,
+            letterSpacing = if (clockStyle == 3) 1.sp else 0.sp,
+            maxLines = 1
+        )
         Text(date, color = Muted, fontSize = 14.sp)
+        TextButton(
+            onClick = { clockCustomisationOpen = true },
+            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+        ) {
+            Text("CUSTOMISE CLOCK", color = NeonBlue, fontSize = 10.sp, letterSpacing = 1.2.sp)
+        }
 
         Spacer(Modifier.height(25.dp))
         Card(
@@ -374,6 +418,82 @@ fun LegacyHome(resumeVersion: Int) {
                 }
             }
         }
+    }
+
+    if (clockCustomisationOpen) {
+        AlertDialog(
+            onDismissRequest = { clockCustomisationOpen = false },
+            containerColor = SurfaceDark,
+            title = {
+                Text("CLOCK STYLE", color = Color.White, fontWeight = FontWeight.SemiBold)
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Choose a type style", color = Muted, fontSize = 12.sp)
+                    clockStyles.forEachIndexed { index, style ->
+                        Surface(
+                            color = if (clockStyle == index) Color(0xFF17344B) else Background,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().clickable(role = Role.RadioButton) {
+                                clockStyle = index
+                                clockPreferences.edit().putInt("clock_style", index).apply()
+                            }
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "12:45",
+                                    color = clockColors[clockColor],
+                                    fontSize = 25.sp,
+                                    fontFamily = style.second,
+                                    fontWeight = if (index == 0 || index == 3) FontWeight.Light else FontWeight.Normal,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(style.first, color = if (clockStyle == index) NeonBlue else Muted, fontSize = 11.sp)
+                                if (clockStyle == index) {
+                                    Spacer(Modifier.width(8.dp))
+                                    Icon(Icons.Default.Check, contentDescription = "Selected", tint = NeonBlue)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text("Clock colour", color = Muted, fontSize = 12.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        clockColors.forEachIndexed { index, color ->
+                            Surface(
+                                color = color,
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clickable(role = Role.RadioButton) {
+                                        clockColor = index
+                                        clockPreferences.edit().putInt("clock_color", index).apply()
+                                    },
+                                border = if (clockColor == index) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null
+                            ) {
+                                if (clockColor == index) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Default.Check, contentDescription = "Selected clock colour", tint = Background, modifier = Modifier.size(17.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { clockCustomisationOpen = false }) {
+                    Text("DONE", color = NeonBlue)
+                }
+            }
+        )
     }
 }
 
