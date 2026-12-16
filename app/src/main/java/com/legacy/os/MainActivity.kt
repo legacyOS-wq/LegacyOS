@@ -164,6 +164,9 @@ fun LegacyHome(resumeVersion: Int) {
     var clockColor by remember {
         mutableIntStateOf(clockPreferences.getInt("clock_color", 0).coerceIn(0, 3))
     }
+    var clockSize by remember {
+        mutableFloatStateOf(clockPreferences.getInt("clock_size", 60).coerceIn(48, 72).toFloat())
+    }
     var clockCustomisationOpen by remember { mutableStateOf(false) }
     val clockStyles = listOf(
         "CLASSIC" to FontFamily.SansSerif,
@@ -246,7 +249,7 @@ fun LegacyHome(resumeVersion: Int) {
         Text(
             time,
             color = clockColors[clockColor],
-            fontSize = if (clockStyle == 1) 58.sp else 60.sp,
+            fontSize = clockSize.sp,
             fontWeight = when (clockStyle) {
                 0 -> FontWeight.Light
                 1 -> FontWeight.SemiBold
@@ -490,6 +493,22 @@ fun LegacyHome(resumeVersion: Int) {
                             }
                         }
                     }
+                    Spacer(Modifier.height(2.dp))
+                    Text("Clock size · ${clockSize.toInt()} sp", color = Muted, fontSize = 12.sp)
+                    Slider(
+                        value = clockSize,
+                        onValueChange = { newSize ->
+                            clockSize = newSize
+                            clockPreferences.edit().putInt("clock_size", newSize.toInt()).apply()
+                        },
+                        valueRange = 48f..72f,
+                        steps = 5,
+                        colors = SliderDefaults.colors(
+                            thumbColor = NeonBlue,
+                            activeTrackColor = NeonBlue,
+                            inactiveTrackColor = Muted
+                        )
+                    )
                 }
             },
             confirmButton = {
