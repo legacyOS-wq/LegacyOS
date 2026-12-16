@@ -147,3 +147,14 @@ The seven stages are not marked complete. A stage requires implementation, tests
 - The APK checksum is generated from the artifact's own directory so the checksum file remains verifiable after the downloaded artifact is extracted.
 
 - Added [APK Release and Recovery Plan](RELEASE-AND-RECOVERY.md), covering signing-key custody, signature verification, update compatibility, and fallback to Samsung One UI Home. These are documented gates, not yet tested release capabilities.
+
+
+## iOS-inspired home clock customisation — 16 December 2026
+
+- Added a clock customisation dialog on the Home screen.
+- Four selectable typography treatments are available: Classic, Rounded-style sans serif, Serif and Monospaced.
+- Four clock colours are available: white, LEGACY neon blue, lavender and warm amber.
+- Style and colour choices are saved in app preferences and restored on the next launch.
+- The clock continues to use the device locale and Android 12/24-hour preference.
+- Rounded is a bold sans-serif treatment using the available system font family; it is not Apple's proprietary San Francisco Rounded font.
+- Automated build and unit-test verification is pending. Visual sizing, accessibility and touch testing still need the physical SM-G981V.
