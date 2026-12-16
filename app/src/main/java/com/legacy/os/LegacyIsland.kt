@@ -40,6 +40,14 @@ private val IslandSurface = Color(0xFF0D1B2C)
 private val IslandMuted = Color(0xFF91AFC8)
 private val IslandAccent = Color(0xFF35BFFF)
 
+internal fun batteryChargingLabel(status: Int): String = when (status) {
+    BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
+    BatteryManager.BATTERY_STATUS_FULL -> "Fully charged"
+    BatteryManager.BATTERY_STATUS_DISCHARGING -> "Not charging"
+    BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not charging"
+    else -> "Charging status unavailable"
+}
+
 @Composable
 fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
     val context = LocalContext.current
@@ -51,13 +59,9 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
         val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         val percentage = if (level >= 0 && scale > 0) level * 100 / scale else null
-        val chargingState = when (status?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1) {
-            BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
-            BatteryManager.BATTERY_STATUS_FULL -> "Fully charged"
-            BatteryManager.BATTERY_STATUS_DISCHARGING -> "Not charging"
-            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not charging"
-            else -> "Charging status unavailable"
-        }
+        val chargingState = batteryChargingLabel(
+            status?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        )
         val powerManager = context.getSystemService(PowerManager::class.java)
         Triple(percentage, powerManager?.isPowerSaveMode, chargingState)
     }
