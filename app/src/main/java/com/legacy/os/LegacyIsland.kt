@@ -166,13 +166,13 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                         IslandAction("Wi-Fi") { onOpenSettings("wifi") }
                         IslandAction("Sound") { onOpenSettings("sound") }
                         IslandAction("Display") { onOpenSettings("display") }
-                        IslandAction("Battery") { onOpenSettings("battery") }
                     }
                     Spacer(Modifier.height(7.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
+                        IslandAction("Battery") { onOpenSettings("battery") }
                         IslandAction("Airplane") { onOpenSettings("airplane") }
                         IslandAction("Location") { onOpenSettings("location") }
                     }
