@@ -106,14 +106,17 @@ fun LegacyHome(resumeVersion: Int) {
         }
     }
 
-    val time = remember(now) {
-        val pattern = if (AndroidDateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
-        SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now))
+    val deviceLocale = remember(context.resources.configuration) {
+        context.resources.configuration.locales[0] ?: Locale.getDefault()
     }
-    val date = remember(now) {
-        val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
-        val datePattern = AndroidDateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-        SimpleDateFormat(datePattern, locale).format(Date(now))
+    val time = remember(now, deviceLocale) {
+        val skeleton = if (AndroidDateFormat.is24HourFormat(context)) "Hm" else "hm"
+        val timePattern = AndroidDateFormat.getBestDateTimePattern(deviceLocale, skeleton)
+        SimpleDateFormat(timePattern, deviceLocale).format(Date(now))
+    }
+    val date = remember(now, deviceLocale) {
+        val datePattern = AndroidDateFormat.getBestDateTimePattern(deviceLocale, "EEEEdMMMM")
+        SimpleDateFormat(datePattern, deviceLocale).format(Date(now))
     }
     val hour = remember(now) {
         java.util.Calendar.getInstance().apply { timeInMillis = now }
