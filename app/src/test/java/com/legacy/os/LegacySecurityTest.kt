@@ -25,6 +25,18 @@ class LegacySecurityTest {
     }
 
     @Test
+    fun flagsNumericIpAddressDestinations() {
+        val result = assessSubmittedLink("https://192.0.2.10/login")
+        assertTrue(result.indicators.any { it.contains("numeric IP address") })
+    }
+
+    @Test
+    fun flagsInternationalisedDomainLabels() {
+        val result = assessSubmittedLink("https://xn--pple-43d.example")
+        assertTrue(result.indicators.any { it.contains("internationalised label") })
+    }
+
+    @Test
     fun rejectsMalformedOrMissingHost() {
         val result = assessSubmittedLink("https:///")
         assertEquals("LINK COULD NOT BE CHECKED", result.title)
