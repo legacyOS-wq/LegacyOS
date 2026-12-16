@@ -48,3 +48,10 @@ A detection feature is not complete until its data sources, false-positive handl
 ## Supported URL input
 
 The local heuristic checker accepts HTTP and HTTPS website addresses only. Other URI schemes are reported as not checkable, rather than being assessed as ordinary websites. This is input validation, not threat detection; the checker still does not query a reputation or threat-intelligence service.
+
+
+## Current implementation note — 16 December 2026
+
+The on-device checker now rejects explicit URI schemes other than HTTP and HTTPS before parsing the address as a website. Unit tests cover non-web schemes and whitespace handling. The checker remains a local heuristic only: it does not query reputation services, inspect private content, or establish that a destination is safe.
+
+The feedback choice remains stored locally as the last selected category. It is not a verified global report and is not transmitted to a service. A network reporting workflow is not implemented.
