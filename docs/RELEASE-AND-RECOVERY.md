@@ -63,3 +63,17 @@ Because the current test build uses Android's debug signing configuration and no
 ## Approval rule
 
 Do not publish a production or paid release until the signing, update, recovery, privacy, accessibility and target-device test gates are passed and the owner explicitly approves the release.
+
+## Local signed APK build
+
+The repository includes `tools/release/build-signed-apk.sh` for a local release build when the existing keystore is present at `$HOME/legacy-os-signing/legacy-os-upload.jks`.
+
+Run it from the repository root with:
+
+```bash
+bash tools/release/build-signed-apk.sh
+```
+
+The script prompts for the keystore password without echoing it, then prompts for the key password (press Enter if it is the same). It keeps credentials in the current shell process environment only, builds the release APK, verifies the APK signature with Android SDK `apksigner`, and prints a SHA-256 checksum. It does not upload the keystore or credentials.
+
+A successful script run is still not a physical-device installation test. Confirm the certificate fingerprint against the approved keystore record and test installation/update behaviour on the target handset before distributing the APK.
