@@ -1,6 +1,6 @@
 # LEGACY OS — Engineering Progress
 
-Last updated: 15 December 2026
+Last updated: 16 December 2026
 
 This document records verified repository work. It deliberately does not assign a percentage to unfinished firmware work.
 
@@ -104,3 +104,37 @@ No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware ins
 - Firmware replacement remains paused while a verified bootloader path and recovery route are investigated for a compatible device.
 - No firmware compatibility, unlockability, or recovery claim is accepted without model-specific evidence and a practical recovery test.
 - Existing launcher work must not be presented as firmware progress.
+
+
+## Launcher and first-party utility work — 16 December 2026
+
+- App drawer filtering is remembered against its actual inputs to avoid repeating label filtering during unrelated recompositions.
+- App tiles expose one screen-reader label through the visible app name; the Android icon view is decorative.
+- App launch and app-details actions report unavailable or blocked destinations instead of silently failing.
+- Android settings handoffs now use a guarded fallback and show a message if even general Settings cannot be opened.
+- Added a first-party Device Information screen showing manufacturer, model, Android release, API level, build identifier and LEGACY OS app version. It deliberately avoids serial numbers, IMEI values, contacts and private files.
+- Link input now rejects explicit non-HTTP(S) URI schemes instead of treating them as website addresses. Tests cover mailto, javascript, whitespace trimming and uppercase HTTPS.
+- CI builds now generate and verify a SHA-256 checksum alongside the debug APK artifact. This detects accidental file changes; it is not a digital signature and does not establish publisher identity.
+- Builds #93 and #94 passed after the app-drawer accessibility and filtering changes. Builds #95 and #96 passed after the URL-scheme validation changes. Build #97 is verifying guarded settings navigation. New Device Information and checksum workflow changes are awaiting their own CI run.
+- These results are automated Linux builds and unit tests. They do not replace visual, touch, accessibility, battery, settings-handoff or installation testing on the physical SM-G981V.
+
+## Seven-stage delivery status
+
+| Stage | Current state | Remaining proof |
+|---|---|---|
+| 1. LEGACY OS Core | App/build foundation exists | Full lifecycle and target-device verification |
+| 2. LEGACY Home | Clock, launcher handoff, app search and drawer exist | Responsive and accessibility checks on handset |
+| 3. LEGACY ISLAND | Battery/radio/location/audio status and expand/collapse exist | Live-state accuracy and visual checks on handset |
+| 4. LEGACY Control Centre | Supported Android settings shortcuts exist | Confirm each destination on SM-G981V; no direct protected toggles claimed |
+| 5. LEGACY Apps | Device Information utility added; system utilities still limited | Build out and test additional first-party utilities |
+| 6. LEGACY Security | Local URL heuristics, validation and local feedback exist | Threat-intelligence design, reporting consent flow and false-positive review; no antivirus claim |
+| 7. LEGACY Updates & Recovery | CI APK build and SHA-256 artifact verification exist | Protected signing key, signed release, update channel, rollback and tested recovery |
+
+The seven stages are not marked complete. A stage requires implementation, tests, target-device compatibility evidence, known limitations and recovery implications. The debug APK is a testing artifact, not a production release.
+
+## Release and firmware boundary
+
+- The CI checksum is an integrity aid only. It is not a cryptographic publisher signature.
+- No release signing key or production signing configuration is stored in the repository. Do not commit signing keys or passwords.
+- The current SM-G981V remains blocked for firmware installation because an exact supported unlock and recovery route has not been proven.
+- No bootloader unlock, root, flashing, wiping, repartitioning or firmware installation has been performed.
