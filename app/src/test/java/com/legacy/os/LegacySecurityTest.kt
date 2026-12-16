@@ -62,6 +62,25 @@ class LegacySecurityTest {
     }
 
     @Test
+    fun rejectsMailtoSchemeInsteadOfTreatingAddressAsHttps() {
+        val result = assessSubmittedLink("mailto:security@example.com")
+        assertEquals("LINK COULD NOT BE CHECKED", result.title)
+        assertTrue(result.explanation.contains("only examines HTTP and HTTPS"))
+    }
+
+    @Test
+    fun rejectsJavascriptScheme() {
+        val result = assessSubmittedLink("javascript:alert(1)")
+        assertEquals("LINK COULD NOT BE CHECKED", result.title)
+    }
+
+    @Test
+    fun trimsWhitespaceAroundWebsiteAddress() {
+        val result = assessSubmittedLink("  https://example.com  ")
+        assertEquals("NO OBVIOUS URL WARNING SIGNS", result.title)
+    }
+
+    @Test
     fun acceptsUppercaseHttpsScheme() {
         val result = assessSubmittedLink("HTTPS://example.com")
         assertEquals("NO OBVIOUS URL WARNING SIGNS", result.title)
