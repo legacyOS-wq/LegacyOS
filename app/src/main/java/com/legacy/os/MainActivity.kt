@@ -5,6 +5,7 @@ import android.net.Uri
 import android.content.pm.ResolveInfo
 import android.os.Bundle
 import android.widget.ImageView
+import android.widget.Toast
 import android.provider.Settings
 import android.text.format.DateFormat as AndroidDateFormat
 import androidx.activity.ComponentActivity
@@ -351,8 +352,29 @@ fun AppTile(app: ResolveInfo) {
             .combinedClickable(
                 role = Role.Button,
                 onClick = {
-                    pm.getLaunchIntentForPackage(app.activityInfo.packageName)?.let {
-                        context.startActivity(it)
+                    val launchIntent = pm.getLaunchIntentForPackage(app.activityInfo.packageName)
+                    if (launchIntent == null) {
+                        Toast.makeText(
+                            context,
+                            "This app has no launcher activity.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        try {
+                            context.startActivity(launchIntent)
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            Toast.makeText(
+                                context,
+                                "Android could not open this app.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } catch (_: SecurityException) {
+                            Toast.makeText(
+                                context,
+                                "Android blocked this app from opening.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 },
                 onLongClick = {
@@ -361,7 +383,21 @@ fun AppTile(app: ResolveInfo) {
                     ).apply {
                         data = Uri.parse("package:${app.activityInfo.packageName}")
                     }
-                    runCatching { context.startActivity(details) }
+                    try {
+                        context.startActivity(details)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        Toast.makeText(
+                            context,
+                            "App details are unavailable.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } catch (_: SecurityException) {
+                        Toast.makeText(
+                            context,
+                            "Android blocked access to app details.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 },
                 onLongClickLabel = "Open app details"
             )
