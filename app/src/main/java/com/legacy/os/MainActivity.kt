@@ -276,11 +276,21 @@ fun LegacyHome(resumeVersion: Int) {
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    if (search.isBlank()) "No launchable apps found." else "No apps match your search.",
-                    color = Muted,
-                    fontSize = 13.sp
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        if (search.isBlank()) "No launchable apps found." else "No apps match your search.",
+                        color = Muted,
+                        fontSize = 13.sp
+                    )
+                    if (search.isNotBlank()) {
+                        TextButton(onClick = {
+                            search = ""
+                            keyboardController?.hide()
+                        }) {
+                            Text("CLEAR SEARCH", color = NeonBlue, fontSize = 11.sp)
+                        }
+                    }
+                }
             }
         } else {
             LazyVerticalGrid(
