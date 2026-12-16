@@ -54,4 +54,4 @@ The local heuristic checker accepts HTTP and HTTPS website addresses only. Other
 
 The on-device checker now rejects explicit URI schemes other than HTTP and HTTPS before parsing the address as a website. Unit tests cover non-web schemes and whitespace handling. The checker remains a local heuristic only: it does not query reputation services, inspect private content, or establish that a destination is safe.
 
-The feedback choice remains stored locally as the last selected category. It is not a verified global report and is not transmitted to a service. A network reporting workflow is not implemented.
+The feedback choice remains stored locally as the last selected category. It is not a verified global report and is not transmitted to a service. A share-sheet report action is available for the user to review and share the submitted URL and local assessment through an app they choose. LEGACY OS does not upload reports to a server; a central reporting service is not implemented.
