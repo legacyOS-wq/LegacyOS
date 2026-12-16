@@ -127,7 +127,7 @@ No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware ins
 | 3. LEGACY ISLAND | Battery/radio/location/audio status and expand/collapse exist | Live-state accuracy and visual checks on handset |
 | 4. LEGACY Control Centre | Supported Android settings shortcuts exist | Confirm each destination on SM-G981V; no direct protected toggles claimed |
 | 5. LEGACY Apps | Device Information utility added; system utilities still limited | Build out and test additional first-party utilities |
-| 6. LEGACY Security | Local URL heuristics, validation and local feedback exist | Threat-intelligence design, reporting consent flow and false-positive review; no antivirus claim |
+| 6. LEGACY Security | Local URL heuristics, validation, local feedback and user-controlled share-sheet reports exist | Threat-intelligence design and false-positive review; no antivirus claim |
 | 7. LEGACY Updates & Recovery | CI APK build and SHA-256 artifact verification exist | Protected signing key, signed release, update channel, rollback and tested recovery |
 
 The seven stages are not marked complete. A stage requires implementation, tests, target-device compatibility evidence, known limitations and recovery implications. The debug APK is a testing artifact, not a production release.
@@ -138,3 +138,6 @@ The seven stages are not marked complete. A stage requires implementation, tests
 - No release signing key or production signing configuration is stored in the repository. Do not commit signing keys or passwords.
 - The current SM-G981V remains blocked for firmware installation because an exact supported unlock and recovery route has not been proven.
 - No bootloader unlock, root, flashing, wiping, repartitioning or firmware installation has been performed.
+
+
+- Security Centre now offers an explicit share-sheet report action for the submitted URL and local assessment. The user chooses whether and where to share it; LEGACY OS does not upload it to a reporting service.
