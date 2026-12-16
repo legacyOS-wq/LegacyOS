@@ -253,7 +253,9 @@ fun LegacyHome(resumeVersion: Int) {
         )
 
         Spacer(Modifier.height(20.dp))
-        val filtered = apps.filter { it.loadLabel(pm).toString().contains(search, true) }
+        val filtered = remember(apps, search, pm) {
+            apps.filter { it.loadLabel(pm).toString().contains(search, true) }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
