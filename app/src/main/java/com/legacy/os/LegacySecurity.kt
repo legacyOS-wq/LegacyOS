@@ -181,7 +181,17 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
 
 internal fun assessSubmittedLink(input: String): LinkAssessment {
     val candidate = input.trim()
-    val normalized = if (candidate.contains("://")) candidate else "https://$candidate"
+    val hasExplicitScheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:").containsMatchIn(candidate)
+    val usesHttpScheme = candidate.startsWith("http://", ignoreCase = true) ||
+        candidate.startsWith("https://", ignoreCase = true)
+    if (hasExplicitScheme && !usesHttpScheme) {
+        return LinkAssessment(
+            "LINK COULD NOT BE CHECKED",
+            "This checker only examines HTTP and HTTPS website addresses. No safety conclusion was made.",
+            emptyList()
+        )
+    }
+    val normalized = if (usesHttpScheme) candidate else "https://$candidate"
     val uri = runCatching { URI(normalized) }.getOrNull()
     val host = uri?.host?.trimEnd('.')?.lowercase()
 
