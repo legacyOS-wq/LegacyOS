@@ -82,6 +82,7 @@ LEGACY OS must have a deliberate, product-specific visual identity. The interfac
 - [Verified engineering progress](PROGRESS.md)
 - [AOSP platform foundation assessment](PLATFORM-FOUNDATION.md)
 - [Firmware replacement gates](FIRMWARE-REPLACEMENT.md)
+- [APK release and recovery plan](RELEASE-AND-RECOVERY.md)
 
 
 ## LEGACY ISLAND status wording
