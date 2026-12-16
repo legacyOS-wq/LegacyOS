@@ -145,3 +145,5 @@ The seven stages are not marked complete. A stage requires implementation, tests
 
 - The Home clock's minute-refresh loop now restarts when the launcher resumes, so returning from Settings refreshes the displayed time instead of waiting for the next old timer boundary.
 - The APK checksum is generated from the artifact's own directory so the checksum file remains verifiable after the downloaded artifact is extracted.
+
+- Added [APK Release and Recovery Plan](RELEASE-AND-RECOVERY.md), covering signing-key custody, signature verification, update compatibility, and fallback to Samsung One UI Home. These are documented gates, not yet tested release capabilities.
