@@ -409,7 +409,7 @@ fun AppTile(app: ResolveInfo) {
             factory = {
                 ImageView(it).apply {
                     setImageDrawable(app.loadIcon(pm))
-                    contentDescription = app.loadLabel(pm).toString()
+                    contentDescription = null
                     scaleType = ImageView.ScaleType.FIT_CENTER
                 }
             },
