@@ -207,7 +207,7 @@ fun LegacyHome(resumeVersion: Int) {
         Card(
             colors = CardDefaults.cardColors(containerColor = SurfaceDark),
             shape = RoundedCornerShape(25.dp),
-            modifier = Modifier.fillMaxWidth().clickable { securityOpen = true }
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { securityOpen = true }
         ) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Security, contentDescription = null, tint = NeonBlue)
