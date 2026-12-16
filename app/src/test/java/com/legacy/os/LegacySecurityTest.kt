@@ -31,6 +31,12 @@ class LegacySecurityTest {
     }
 
     @Test
+    fun doesNotTreatOutOfRangeDottedNumbersAsIpv4() {
+        val result = assessSubmittedLink("https://999.2.3.4/login")
+        assertTrue(result.indicators.none { it.contains("numeric IP address") })
+    }
+
+    @Test
     fun flagsInternationalisedDomainLabels() {
         val result = assessSubmittedLink("https://xn--pple-43d.example")
         assertTrue(result.indicators.any { it.contains("internationalised label") })
