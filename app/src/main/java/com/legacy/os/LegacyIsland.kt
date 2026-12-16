@@ -57,11 +57,13 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
     val connectionStatus = remember(refreshKey) {
         val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
         val audio = context.getSystemService(android.media.AudioManager::class.java)
-        val airplane = android.provider.Settings.Global.getInt(
-            context.contentResolver,
-            android.provider.Settings.Global.AIRPLANE_MODE_ON,
-            0
-        ) == 1
+        val airplaneEnabled: Boolean? = runCatching {
+            android.provider.Settings.Global.getInt(
+                context.contentResolver,
+                android.provider.Settings.Global.AIRPLANE_MODE_ON,
+                0
+            ) == 1
+        }.getOrNull()
         val locationEnabled: Boolean? = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                 context.getSystemService(android.location.LocationManager::class.java)
@@ -75,7 +77,11 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             }
         }.getOrNull()
         val wifiLabel = runCatching {
-            if (wifi?.isWifiEnabled == true) "Wi-Fi enabled" else "Wi-Fi disabled"
+            when {
+                wifi == null -> "Wi-Fi unavailable"
+                wifi.isWifiEnabled -> "Wi-Fi enabled"
+                else -> "Wi-Fi disabled"
+            }
         }.getOrDefault("Wi-Fi unavailable")
         val soundLabel = when (audio?.ringerMode) {
             android.media.AudioManager.RINGER_MODE_SILENT -> "Silent"
@@ -83,7 +89,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             android.media.AudioManager.RINGER_MODE_NORMAL -> "Sound on"
             else -> "Sound unavailable"
         }
-        "$wifiLabel  ·  ${if (airplane) "Airplane mode on" else "Airplane mode off"}  ·  ${when (locationEnabled) { true -> "Location on"; false -> "Location off"; null -> "Location unavailable" }}  ·  $soundLabel"
+        "$wifiLabel  ·  ${when (airplaneEnabled) { true -> "Airplane mode on"; false -> "Airplane mode off"; null -> "Airplane mode unavailable" }}  ·  ${when (locationEnabled) { true -> "Location on"; false -> "Location off"; null -> "Location unavailable" }}  ·  $soundLabel"
     }
     var expanded by remember { mutableStateOf(false) }
 
