@@ -62,10 +62,10 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             android.provider.Settings.Global.AIRPLANE_MODE_ON,
             0
         ) == 1
-        val locationEnabled = runCatching {
+        val locationEnabled: Boolean? = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                 context.getSystemService(android.location.LocationManager::class.java)
-                    ?.isLocationEnabled == true
+                    ?.isLocationEnabled
             } else {
                 android.provider.Settings.Secure.getInt(
                     context.contentResolver,
@@ -73,7 +73,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                     0
                 ) != 0
             }
-        }.getOrDefault(false)
+        }.getOrNull()
         val wifiLabel = runCatching {
             if (wifi?.isWifiEnabled == true) "Wi-Fi enabled" else "Wi-Fi disabled"
         }.getOrDefault("Wi-Fi unavailable")
@@ -83,7 +83,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             android.media.AudioManager.RINGER_MODE_NORMAL -> "Sound on"
             else -> "Sound unavailable"
         }
-        "$wifiLabel  ·  ${if (airplane) "Airplane mode on" else "Airplane mode off"}  ·  ${if (locationEnabled) "Location on" else "Location off"}  ·  $soundLabel"
+        "$wifiLabel  ·  ${if (airplane) "Airplane mode on" else "Airplane mode off"}  ·  ${when (locationEnabled) { true -> "Location on"; false -> "Location off"; null -> "Location unavailable" }}  ·  $soundLabel"
     }
     var expanded by remember { mutableStateOf(false) }
 
