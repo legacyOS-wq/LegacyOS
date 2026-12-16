@@ -49,6 +49,24 @@ private val SurfaceDark = Color(0xFF0D1B2C)
 private val NeonBlue = Color(0xFF35BFFF)
 private val Muted = Color(0xFF91AFC8)
 
+private fun openAndroidSettings(context: android.content.Context, action: String) {
+    val opened = runCatching {
+        context.startActivity(Intent(action))
+    }.isSuccess
+    if (!opened) {
+        val fallbackOpened = runCatching {
+            context.startActivity(Intent(Settings.ACTION_SETTINGS))
+        }.isSuccess
+        if (!fallbackOpened) {
+            Toast.makeText(
+                context,
+                "Android settings could not be opened.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+}
+
 class MainActivity : ComponentActivity() {
     private var resumeVersion by mutableIntStateOf(0)
 
@@ -152,7 +170,7 @@ fun LegacyHome(resumeVersion: Int) {
                 contentDescription = "Open device settings",
                 tint = Muted,
                 modifier = Modifier.clickable(role = Role.Button) {
-                    context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                    openAndroidSettings(context, Settings.ACTION_SETTINGS)
                 }
             )
         }
@@ -167,11 +185,7 @@ fun LegacyHome(resumeVersion: Int) {
                 "location" -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
                 else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
             }
-            runCatching {
-                context.startActivity(Intent(settingsAction))
-            }.onFailure {
-                context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
-            }
+            openAndroidSettings(context, settingsAction)
         }
         Spacer(Modifier.height(22.dp))
         if (!isDefaultHome) {
@@ -179,11 +193,7 @@ fun LegacyHome(resumeVersion: Int) {
                 color = SurfaceDark,
                 shape = RoundedCornerShape(18.dp),
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) {
-                    runCatching {
-                        context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-                    }.onFailure {
-                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
-                    }
+                    openAndroidSettings(context, Settings.ACTION_HOME_SETTINGS)
                 }
             ) {
                 Row(
@@ -327,9 +337,7 @@ fun LegacyHome(resumeVersion: Int) {
                                     searchFocusRequester.requestFocus()
                                     keyboardController?.show()
                                 }
-                                2 -> context.startActivity(
-                                    Intent(android.provider.Settings.ACTION_SETTINGS)
-                                )
+                                2 -> openAndroidSettings(context, Settings.ACTION_SETTINGS)
                             }
                         }
                         .padding(8.dp)
