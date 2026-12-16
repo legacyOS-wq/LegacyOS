@@ -96,8 +96,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LegacyHome(resumeVersion: Int) {
     var securityOpen by remember { mutableStateOf(false) }
+    var deviceInfoOpen by remember { mutableStateOf(false) }
     if (securityOpen) {
         LegacySecurityCentre(onBack = { securityOpen = false })
+        return
+    }
+    if (deviceInfoOpen) {
+        LegacyDeviceInfo(onBack = { deviceInfoOpen = false })
         return
     }
     val context = LocalContext.current
@@ -229,6 +234,28 @@ fun LegacyHome(resumeVersion: Int) {
                     Text("SECURITY CENTRE", color = Color.White, fontWeight = FontWeight.SemiBold)
                     Text("Check suspicious links on this device.", color = Muted, fontSize = 12.sp)
                 }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Card(
+            colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                deviceInfoOpen = true
+            }
+        ) {
+            Row(
+                Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = NeonBlue)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("DEVICE INFORMATION", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("View this device's basic system details.", color = Muted, fontSize = 12.sp)
+                }
+                Icon(Icons.Default.ChevronRight, contentDescription = "Open device information", tint = Muted)
             }
         }
 
