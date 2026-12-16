@@ -250,7 +250,6 @@ fun LegacyHome(resumeVersion: Int) {
         )
 
         Spacer(Modifier.height(20.dp))
-        Spacer(Modifier.height(18.dp))
         val filtered = apps.filter { it.loadLabel(pm).toString().contains(search, true) }
         Row(
             modifier = Modifier.fillMaxWidth(),
