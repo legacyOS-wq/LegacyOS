@@ -156,6 +156,14 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                         IslandAction("Display") { onOpenSettings("display") }
                         IslandAction("Battery") { onOpenSettings("battery") }
                     }
+                    Spacer(Modifier.height(7.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        IslandAction("Airplane") { onOpenSettings("airplane") }
+                        IslandAction("Location") { onOpenSettings("location") }
+                    }
                 }
             }
         }
