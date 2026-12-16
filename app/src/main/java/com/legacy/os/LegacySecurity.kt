@@ -159,6 +159,34 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
                     feedback?.let {
                         Text("Feedback selected: $it", color = SecurityBlue, fontSize = 12.sp)
                     }
+                    TextButton(onClick = {
+                        val reportText = buildString {
+                            appendLine("LEGACY SECURITY link assessment")
+                            appendLine("Submitted address: $submittedLink")
+                            appendLine("Assessment: ${result.title}")
+                            appendLine(result.explanation)
+                            result.indicators.forEach { appendLine("- $it") }
+                            appendLine("This is a local heuristic result, not a verified threat report.")
+                        }
+                        val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(android.content.Intent.EXTRA_TEXT, reportText)
+                        }
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent.createChooser(shareIntent, "Review and share report")
+                            )
+                        }.onFailure {
+                            feedback = "Share unavailable"
+                        }
+                    }) {
+                        Text("SHARE AS REPORT", color = SecurityBlue, fontSize = 11.sp)
+                    }
+                    Text(
+                        "Review the report in Android's share sheet. Nothing is submitted by LEGACY OS.",
+                        color = SecurityMuted,
+                        fontSize = 10.sp
+                    )
                 }
             }
         }
