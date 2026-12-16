@@ -85,6 +85,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
             color = Color(0xFF030305),
             shape = RoundedCornerShape(30.dp),
             modifier = Modifier
+                .heightIn(min = 48.dp)
                 .clickable(role = Role.Button) { expanded = !expanded }
                 .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
         ) {
