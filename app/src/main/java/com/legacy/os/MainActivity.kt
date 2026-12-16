@@ -1,7 +1,6 @@
 package com.legacy.os
 
 import android.content.Intent
-import android.content.ComponentName
 import android.net.Uri
 import android.content.pm.ResolveInfo
 import android.os.Bundle
@@ -248,52 +247,6 @@ fun LegacyHome(resumeVersion: Int) {
         )
 
         Spacer(Modifier.height(20.dp))
-        val notificationAccessEnabled = remember(resumeVersion) {
-            val enabledListeners = Settings.Secure.getString(
-                context.contentResolver,
-                "enabled_notification_listeners"
-            ).orEmpty()
-            enabledListeners.split(':').contains(
-                ComponentName(context, LegacyNotificationListener::class.java).flattenToString()
-            )
-        }
-        Card(
-            colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-            shape = RoundedCornerShape(22.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.padding(17.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Notifications, contentDescription = null, tint = NeonBlue)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("NOTIFICATION ACCESS", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            if (notificationAccessEnabled) "Permission enabled" else "Permission not enabled",
-                            color = if (notificationAccessEnabled) NeonBlue else Muted,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Android will let LEGACY OS receive notification events while access is enabled. This version does not save or send notification content.",
-                    color = Muted,
-                    fontSize = 11.sp
-                )
-                Spacer(Modifier.height(10.dp))
-                TextButton(onClick = {
-                    runCatching {
-                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    }.onFailure {
-                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
-                    }
-                }) {
-                    Text("OPEN NOTIFICATION ACCESS", color = NeonBlue, fontSize = 11.sp)
-                }
-            }
-        }
-
         Spacer(Modifier.height(18.dp))
         val filtered = apps.filter { it.loadLabel(pm).toString().contains(search, true) }
         Row(
