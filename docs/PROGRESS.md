@@ -115,7 +115,7 @@ No bootloader unlocking, root, flashing, wiping, repartitioning, or firmware ins
 - Added a first-party Device Information screen showing manufacturer, model, Android release, API level, build identifier and LEGACY OS app version. It deliberately avoids serial numbers, IMEI values, contacts and private files.
 - Link input now rejects explicit non-HTTP(S) URI schemes instead of treating them as website addresses. Tests cover mailto, javascript, whitespace trimming and uppercase HTTPS.
 - CI builds now generate and verify a SHA-256 checksum alongside the debug APK artifact. This detects accidental file changes; it is not a digital signature and does not establish publisher identity.
-- Builds #93 and #94 passed after the app-drawer accessibility and filtering changes. Builds #95 and #96 passed after the URL-scheme validation changes. Build #97 is verifying guarded settings navigation. New Device Information and checksum workflow changes are awaiting their own CI run.
+- Builds #93 and #94 passed after the app-drawer accessibility and filtering changes. Builds #95 and #96 passed after the URL-scheme validation changes. Build #97 passed after guarded settings navigation was added. New Device Information and checksum workflow changes are awaiting their own CI run.
 - These results are automated Linux builds and unit tests. They do not replace visual, touch, accessibility, battery, settings-handoff or installation testing on the physical SM-G981V.
 
 ## Seven-stage delivery status
@@ -141,3 +141,7 @@ The seven stages are not marked complete. A stage requires implementation, tests
 
 
 - Security Centre now offers an explicit share-sheet report action for the submitted URL and local assessment. The user chooses whether and where to share it; LEGACY OS does not upload it to a reporting service.
+
+
+- The Home clock's minute-refresh loop now restarts when the launcher resumes, so returning from Settings refreshes the displayed time instead of waiting for the next old timer boundary.
+- The APK checksum is generated from the artifact's own directory so the checksum file remains verifiable after the downloaded artifact is extracted.
