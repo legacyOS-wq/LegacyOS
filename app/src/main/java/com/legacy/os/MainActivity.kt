@@ -121,7 +121,7 @@ fun LegacyHome(resumeVersion: Int) {
     }
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(resumeVersion) {
         while (true) {
             val currentTime = System.currentTimeMillis()
             now = currentTime
