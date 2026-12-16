@@ -162,6 +162,8 @@ fun LegacyHome(resumeVersion: Int) {
                 "wifi" -> android.provider.Settings.ACTION_WIFI_SETTINGS
                 "sound" -> android.provider.Settings.ACTION_SOUND_SETTINGS
                 "display" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
+                "airplane" -> android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS
+                "location" -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
                 else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
             }
             runCatching {
