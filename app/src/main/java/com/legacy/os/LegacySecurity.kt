@@ -177,7 +177,11 @@ fun LegacySecurityCentre(onBack: () -> Unit) {
                                 android.content.Intent.createChooser(shareIntent, "Review and share report")
                             )
                         }.onFailure {
-                            feedback = "Share unavailable"
+                            android.widget.Toast.makeText(
+                                context,
+                                "Android could not open the share sheet.",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }) {
                         Text("SHARE AS REPORT", color = SecurityBlue, fontSize = 11.sp)
