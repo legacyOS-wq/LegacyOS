@@ -158,3 +158,13 @@ The seven stages are not marked complete. A stage requires implementation, tests
 - The clock continues to use the device locale and Android 12/24-hour preference.
 - Rounded is a bold sans-serif treatment using the available system font family; it is not Apple's proprietary San Francisco Rounded font.
 - Automated build and unit-test verification is pending. Visual sizing, accessibility and touch testing still need the physical SM-G981V.
+
+## Release signing preparation — 17 December 2026
+
+- Added Gradle release signing configuration that reads the existing keystore path and passwords from environment variables; credentials are not stored in Git.
+- Release packaging now stops with a clear error when the keystore or required credentials are missing, rather than silently creating an unsigned release.
+- Added `tools/release/build-signed-apk.sh` to prompt locally for the existing keystore and key passwords, build the release APK, verify its signature with Android SDK `apksigner`, and print a SHA-256 checksum.
+- Added local release-build instructions to `docs/RELEASE-AND-RECOVERY.md`.
+- CI Build #127 passed on commit `b98be1b`: device-audit tests, Android unit tests, debug APK build, checksum verification and artifact upload all succeeded.
+- Build #127 is a **debug APK**. It does not prove the local keystore has signed a release APK. The signed release build and signature verification still require running the local helper in the Codespaces environment where the keystore exists.
+- No keystore or password was uploaded to GitHub. Physical installation, update-over-existing-install and recovery tests remain pending.
