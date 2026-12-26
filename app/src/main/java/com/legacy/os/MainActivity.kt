@@ -419,7 +419,10 @@ fun LegacyHome(resumeVersion: Int) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(15.dp)
             ) {
-                items(filtered, key = { it.activityInfo.packageName }) { app ->\n                    val packageName = app.activityInfo.packageName\n                    AppTile(app, packageName in favoritePackages, { toggleFavorite(packageName) })\n                }
+                items(filtered, key = { it.activityInfo.packageName }) { app ->
+                    val packageName = app.activityInfo.packageName
+                    AppTile(app, packageName in favoritePackages, { toggleFavorite(packageName) })
+                }
             }
         }
 
