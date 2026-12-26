@@ -231,7 +231,9 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                             fontSize = 11.sp
                         )
                         Spacer(Modifier.height(7.dp))
-                        IslandAction("Enable media access") { onOpenSettings("media") }
+                        Row(Modifier.fillMaxWidth()) {
+                            IslandAction("Enable media access") { onOpenSettings("media") }
+                        }
                     } else if (!media.hasSession) {
                         Text("No active media session.", color = IslandMuted, fontSize = 11.sp)
                     } else {
