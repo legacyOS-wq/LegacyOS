@@ -29,4 +29,24 @@ class LegacyIslandTest {
     fun reportsUnavailableForUnknownState() {
         assertEquals("Charging status unavailable", batteryChargingLabel(-1))
     }
+
+    @Test
+    fun calculatesBatteryPercentage() {
+        assertEquals(50, batteryPercentage(50, 100))
+        assertEquals(75, batteryPercentage(3, 4))
+        assertEquals(100, batteryPercentage(100, 100))
+    }
+
+    @Test
+    fun rejectsUnavailableBatteryMeasurements() {
+        assertEquals(null, batteryPercentage(-1, 100))
+        assertEquals(null, batteryPercentage(50, 0))
+        assertEquals(null, batteryPercentage(50, -1))
+    }
+
+    @Test
+    fun clampsBatteryPercentageToValidRange() {
+        assertEquals(100, batteryPercentage(120, 100))
+        assertEquals(0, batteryPercentage(0, 100))
+    }
 }
