@@ -423,6 +423,7 @@ fun LegacyHome(resumeVersion: Int) {
                     "display" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
                     "airplane" -> android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS
                     "location" -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
+                    "media" -> android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
                     else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
                 }
                 openAndroidSettings(context, settingsAction)
