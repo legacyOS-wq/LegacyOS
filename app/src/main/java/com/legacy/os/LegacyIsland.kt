@@ -43,6 +43,9 @@ private val IslandSurface = Color(0xFF0D1B2C)
 private val IslandMuted = Color(0xFF91AFC8)
 private val IslandAccent = Color(0xFF35BFFF)
 
+internal fun batteryPercentage(level: Int, scale: Int): Int? =
+    if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else null
+
 internal fun batteryChargingLabel(status: Int): String = when (status) {
     BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
     BatteryManager.BATTERY_STATUS_FULL -> "Fully charged"
@@ -61,7 +64,7 @@ private fun readBatterySnapshot(context: Context): BatterySnapshot {
     val status = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
     val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-    val percentage = if (level >= 0 && scale > 0) level * 100 / scale else null
+    val percentage = batteryPercentage(level, scale)
     val charging = batteryChargingLabel(
         status?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
     )
