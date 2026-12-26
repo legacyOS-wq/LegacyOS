@@ -1,5 +1,7 @@
 package com.legacy.os
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,23 +51,50 @@ internal fun batteryChargingLabel(status: Int): String = when (status) {
     else -> "Charging status unavailable"
 }
 
+internal data class BatterySnapshot(
+    val percentage: Int?,
+    val powerSaving: Boolean?,
+    val chargingLabel: String
+)
+
+private fun readBatterySnapshot(context: Context): BatterySnapshot {
+    val status = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+    val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+    val percentage = if (level >= 0 && scale > 0) level * 100 / scale else null
+    val charging = batteryChargingLabel(
+        status?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+    )
+    val powerManager = context.getSystemService(PowerManager::class.java)
+    return BatterySnapshot(percentage, powerManager?.isPowerSaveMode, charging)
+}
+
 @Composable
 fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
     val context = LocalContext.current
-    val battery = remember(refreshKey) {
-        val status = context.registerReceiver(
-            null,
-            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        )
-        val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        val percentage = if (level >= 0 && scale > 0) level * 100 / scale else null
-        val chargingState = batteryChargingLabel(
-            status?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-        )
-        val powerManager = context.getSystemService(PowerManager::class.java)
-        Triple(percentage, powerManager?.isPowerSaveMode, chargingState)
+    val batteryState = remember(context) {
+        mutableStateOf(readBatterySnapshot(context))
     }
+    DisposableEffect(context, refreshKey) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                batteryState.value = readBatterySnapshot(context)
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            context.registerReceiver(receiver, filter)
+        }
+        batteryState.value = readBatterySnapshot(context)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    val battery = batteryState.value
     val connectionStatus = remember(refreshKey) {
         val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
         val audio = context.getSystemService(android.media.AudioManager::class.java)
@@ -160,12 +190,12 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                     Spacer(Modifier.height(7.dp))
                     Text(
                         buildString {
-                            append(battery.first?.let { "Battery $it%" } ?: "Battery status unavailable")
+                            append(battery.percentage?.let { "Battery $it%" } ?: "Battery status unavailable")
                             append("  ·  ")
-                            append(battery.third)
+                            append(battery.chargingLabel)
                             append("  ·  ")
                             append(
-                                when (battery.second) {
+                                when (battery.powerSaving) {
                                     true -> "Power saving on"
                                     false -> "Power saving off"
                                     null -> "Power saving status unavailable"
