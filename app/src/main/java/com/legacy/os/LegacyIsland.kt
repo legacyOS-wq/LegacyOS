@@ -98,6 +98,7 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
     val battery = batteryState.value
+    val media = LegacyMediaSessionState.snapshot.value
     val connectionStatus = remember(refreshKey) {
         val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
         val audio = context.getSystemService(android.media.AudioManager::class.java)
@@ -215,6 +216,54 @@ fun LegacyIsland(refreshKey: Int, onOpenSettings: (String) -> Unit) {
                         fontSize = 11.sp
                     )
                     Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        "NOW PLAYING",
+                        color = IslandMuted,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.5.sp
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    if (!media.accessEnabled) {
+                        Text(
+                            "Allow LEGACY OS media access to show playback details and controls.",
+                            color = IslandMuted,
+                            fontSize = 11.sp
+                        )
+                        Spacer(Modifier.height(7.dp))
+                        IslandAction("Enable media access") { onOpenSettings("media") }
+                    } else if (!media.hasSession) {
+                        Text("No active media session.", color = IslandMuted, fontSize = 11.sp)
+                    } else {
+                        Text(
+                            media.title.ifBlank { "Unknown track" },
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                        Text(
+                            media.artist.ifBlank { "Unknown artist" },
+                            color = IslandMuted,
+                            fontSize = 11.sp,
+                            maxLines = 1
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            IslandAction("Previous") {
+                                if (media.canSkipPrevious) LegacyMediaSessionState.skipPrevious()
+                            }
+                            IslandAction(if (media.isPlaying) "Pause" else "Play") {
+                                LegacyMediaSessionState.togglePlayback()
+                            }
+                            IslandAction("Next") {
+                                if (media.canSkipNext) LegacyMediaSessionState.skipNext()
+                            }
+                        }
+                    }
                     Text(
                         "CONTROL CENTRE",
                         color = IslandMuted,
