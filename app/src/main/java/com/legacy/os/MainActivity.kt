@@ -185,7 +185,7 @@ fun LegacyHome(resumeVersion: Int) {
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    Column(
+    Box(
         Modifier
             .fillMaxSize()
             .background(Background)
@@ -193,6 +193,7 @@ fun LegacyHome(resumeVersion: Int) {
             .navigationBarsPadding()
             .padding(horizontal = 22.dp)
     ) {
+        Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("LEGACY", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -208,19 +209,6 @@ fun LegacyHome(resumeVersion: Int) {
             )
         }
 
-        Spacer(Modifier.height(16.dp))
-        LegacyIsland(resumeVersion) { destination ->
-            val settingsAction = when (destination) {
-                "wifi" -> android.provider.Settings.ACTION_WIFI_SETTINGS
-                "sound" -> android.provider.Settings.ACTION_SOUND_SETTINGS
-                "display" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
-                "airplane" -> android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS
-                "location" -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
-                else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
-            }
-            openAndroidSettings(context, settingsAction)
-        }
-        Spacer(Modifier.height(22.dp))
         if (!isDefaultHome) {
             Surface(
                 color = SurfaceDark,
@@ -419,6 +407,25 @@ fun LegacyHome(resumeVersion: Int) {
                     Icon(pair.first, contentDescription = pair.second, tint = if (index == 0) NeonBlue else Muted)
                     Text(pair.second, color = Muted, fontSize = 10.sp)
                 }
+            }
+        }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 64.dp)
+        ) {
+            LegacyIsland(resumeVersion) { destination ->
+                val settingsAction = when (destination) {
+                    "wifi" -> android.provider.Settings.ACTION_WIFI_SETTINGS
+                    "sound" -> android.provider.Settings.ACTION_SOUND_SETTINGS
+                    "display" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
+                    "airplane" -> android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS
+                    "location" -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
+                    else -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
+                }
+                openAndroidSettings(context, settingsAction)
             }
         }
     }
