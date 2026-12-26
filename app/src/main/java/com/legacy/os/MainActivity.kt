@@ -182,6 +182,20 @@ fun LegacyHome(resumeVersion: Int) {
     )
 
     var search by remember { mutableStateOf("") }
+    var showFavorites by remember { mutableStateOf(false) }
+    val favoritesPreferences = remember(context) {
+        context.getSharedPreferences("legacy_app_drawer", android.content.Context.MODE_PRIVATE)
+    }
+    var favoritePackages by remember {
+        mutableStateOf(favoritesPreferences.getStringSet("favorite_packages", emptySet()).orEmpty().toSet())
+    }
+    fun toggleFavorite(packageName: String) {
+        val updated = favoritePackages.toMutableSet().apply {
+            if (!add(packageName)) remove(packageName)
+        }
+        favoritePackages = updated
+        favoritesPreferences.edit().putStringSet("favorite_packages", updated.toSet()).apply()
+    }
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -324,9 +338,38 @@ fun LegacyHome(resumeVersion: Int) {
             )
         )
 
-        Spacer(Modifier.height(20.dp))
-        val filtered = remember(apps, search, pm) {
-            apps.filter { it.loadLabel(pm).toString().contains(search, true) }
+        Spacer(Modifier.height(14.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = !showFavorites,
+                onClick = { showFavorites = false },
+                label = { Text("ALL APPS") },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = Color(0xFF17344B),
+                    selectedLabelColor = NeonBlue,
+                    labelColor = Muted
+                )
+            )
+            FilterChip(
+                selected = showFavorites,
+                onClick = { showFavorites = true },
+                label = { Text("FAVOURITES") },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = Color(0xFF17344B),
+                    selectedLabelColor = NeonBlue,
+                    labelColor = Muted
+                )
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        val filtered = remember(apps, search, pm, showFavorites, favoritePackages) {
+            apps.filter {
+                (!showFavorites || it.activityInfo.packageName in favoritePackages) &&
+                    it.loadLabel(pm).toString().contains(search, true)
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -376,7 +419,7 @@ fun LegacyHome(resumeVersion: Int) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(15.dp)
             ) {
-                items(filtered, key = { it.activityInfo.packageName }) { AppTile(it) }
+                items(filtered, key = { it.activityInfo.packageName }) { app ->\n                    val packageName = app.activityInfo.packageName\n                    AppTile(app, packageName in favoritePackages, { toggleFavorite(packageName) })\n                }
             }
         }
 
@@ -530,7 +573,7 @@ fun LegacyHome(resumeVersion: Int) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AppTile(app: ResolveInfo) {
+fun AppTile(app: ResolveInfo, isFavorite: Boolean, onToggleFavorite: () -> Unit) {
     val context = LocalContext.current
     val pm = context.packageManager
     Column(
@@ -591,16 +634,28 @@ fun AppTile(app: ResolveInfo) {
             )
             .padding(vertical = 8.dp)
     ) {
-        AndroidView(
-            factory = {
-                ImageView(it).apply {
-                    setImageDrawable(app.loadIcon(pm))
-                    contentDescription = null
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                }
-            },
-            modifier = Modifier.size(48.dp)
-        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+            AndroidView(
+                factory = {
+                    ImageView(it).apply {
+                        setImageDrawable(app.loadIcon(pm))
+                        contentDescription = app.loadLabel(pm).toString()
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                    }
+                },
+                modifier = Modifier.size(48.dp).align(Alignment.Center)
+            )
+            Icon(
+                if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                contentDescription = if (isFavorite) "Remove from favourites" else "Add to favourites",
+                tint = if (isFavorite) NeonBlue else Muted,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clickable(role = Role.Button, onClickLabel = if (isFavorite) "Remove favourite" else "Add favourite") {
+                        onToggleFavorite()
+                    }
+            )
+        }
         Spacer(Modifier.height(7.dp))
         Text(app.loadLabel(pm).toString(), color = Color.White, fontSize = 11.sp, maxLines = 1)
     }
